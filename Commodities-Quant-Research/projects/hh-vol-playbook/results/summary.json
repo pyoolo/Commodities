@@ -1,0 +1,389 @@
+{
+  "data": {
+    "start": "2007-01-03",
+    "end": "2026-11-16",
+    "days": 5007
+  },
+  "roll_check": {
+    "roll_days": 239,
+    "wide_spread_roll_days": 69,
+    "match_rate_roll_days": 0.8260869565217391,
+    "match_rate_other_days": 0.1490857946554149,
+    "max_naive_roll_jump_pct": 64.39740946933206
+  },
+  "eia_thursday": {
+    "range": {
+      "weeks": 857,
+      "geo_mean_ratio": 1.1288795664089255,
+      "share_weeks_thu_bigger": 0.5985997666277713,
+      "t_stat": 8.958629872434338,
+      "p_value": 2.0205042301893265e-18
+    },
+    "return_variance_ratio": {
+      "ratio": 1.1646228096907523,
+      "lo": 0.9340037150613375,
+      "hi": 1.5083483079018487,
+      "weeks": 1008
+    },
+    "return_variance_ratio_by_era": {
+      "2007-14": {
+        "ratio": 1.5289353141247866,
+        "lo": 1.24674431168444,
+        "hi": 1.8559346105450871,
+        "weeks": 405
+      },
+      "2015-20": {
+        "ratio": 0.9757871707359855,
+        "lo": 0.7474113680007514,
+        "hi": 1.2543034790032799,
+        "weeks": 306
+      },
+      "2021-26": {
+        "ratio": 1.0598112305918757,
+        "lo": 0.6639199146358834,
+        "hi": 1.7152520564536606,
+        "weeks": 297
+      }
+    },
+    "range_by_weekday": [
+      4.73,
+      4.55,
+      4.53,
+      5.15,
+      4.32
+    ],
+    "era": {
+      "2007-14": {
+        "geo_mean_ratio": 1.254,
+        "weeks": 345,
+        "lo": 1.203,
+        "hi": 1.307
+      },
+      "2015-20": {
+        "geo_mean_ratio": 1.086,
+        "weeks": 261,
+        "lo": 1.036,
+        "hi": 1.137
+      },
+      "2021-26": {
+        "geo_mean_ratio": 1.017,
+        "weeks": 251,
+        "lo": 0.971,
+        "hi": 1.066
+      }
+    },
+    "season": {
+      "Injection (Apr-Oct)": {
+        "geo_mean_ratio": 1.152,
+        "weeks": 534,
+        "lo": 1.114,
+        "hi": 1.192
+      },
+      "Withdrawal (Nov-Mar)": {
+        "geo_mean_ratio": 1.091,
+        "weeks": 323,
+        "lo": 1.045,
+        "hi": 1.139
+      }
+    },
+    "iv_change_by_weekday": {
+      "Mon": 0.431,
+      "Tue": -0.098,
+      "Wed": 0.227,
+      "Thu": -0.69,
+      "Fri": 0.183
+    }
+  },
+  "seasonal_vrp": {
+    "period": [
+      "2007-01-03",
+      "2026-10-01"
+    ],
+    "seasonal": {
+      "1": {
+        "iv": 54.56,
+        "rv": 72.01,
+        "pnl": -34.39,
+        "n": 20,
+        "t": -1.98,
+        "median_pnl": -0.63
+      },
+      "2": {
+        "iv": 53.46,
+        "rv": 49.81,
+        "pnl": 1.16,
+        "n": 20,
+        "t": 0.41,
+        "median_pnl": 1.68
+      },
+      "3": {
+        "iv": 44.59,
+        "rv": 43.17,
+        "pnl": -0.33,
+        "n": 20,
+        "t": -0.17,
+        "median_pnl": -0.77
+      },
+      "4": {
+        "iv": 44.51,
+        "rv": 43.92,
+        "pnl": -1.65,
+        "n": 20,
+        "t": -0.6,
+        "median_pnl": -0.29
+      },
+      "5": {
+        "iv": 45.09,
+        "rv": 46.0,
+        "pnl": -2.64,
+        "n": 20,
+        "t": -1.44,
+        "median_pnl": -2.39
+      },
+      "6": {
+        "iv": 46.18,
+        "rv": 45.44,
+        "pnl": -0.89,
+        "n": 20,
+        "t": -0.43,
+        "median_pnl": 0.38
+      },
+      "7": {
+        "iv": 46.46,
+        "rv": 43.79,
+        "pnl": 0.84,
+        "n": 20,
+        "t": 0.4,
+        "median_pnl": 2.9
+      },
+      "8": {
+        "iv": 48.79,
+        "rv": 40.38,
+        "pnl": 6.25,
+        "n": 20,
+        "t": 3.69,
+        "median_pnl": 5.35
+      },
+      "9": {
+        "iv": 49.78,
+        "rv": 48.88,
+        "pnl": -1.48,
+        "n": 20,
+        "t": -0.46,
+        "median_pnl": 2.58
+      },
+      "10": {
+        "iv": 51.82,
+        "rv": 48.96,
+        "pnl": 1.38,
+        "n": 20,
+        "t": 0.87,
+        "median_pnl": 1.45
+      },
+      "11": {
+        "iv": 55.17,
+        "rv": 56.84,
+        "pnl": -7.21,
+        "n": 19,
+        "t": -0.92,
+        "median_pnl": 0.74
+      },
+      "12": {
+        "iv": 55.9,
+        "rv": 60.5,
+        "pnl": -6.81,
+        "n": 19,
+        "t": -2.5,
+        "median_pnl": -5.64
+      }
+    },
+    "strategies": {
+      "Always short": {
+        "trades": 238,
+        "mean_per_trade": -3.79,
+        "hit_rate": 0.55,
+        "sharpe_ann": -0.48,
+        "total": -901.34,
+        "max_drawdown": -1096.04,
+        "worst_trade": -296.65,
+        "pnl_2022": -295.31
+      },
+      "Skip Dec-Jan (in-sample, look-ahead)": {
+        "trades": 199,
+        "mean_per_trade": -0.42,
+        "hit_rate": 0.58,
+        "sharpe_ann": -0.09,
+        "total": -84.12,
+        "max_drawdown": -289.49,
+        "worst_trade": -141.38,
+        "pnl_2022": -80.81
+      },
+      "Seasonal filter (out-of-sample)": {
+        "trades": 158,
+        "mean_per_trade": 0.26,
+        "hit_rate": 0.59,
+        "sharpe_ann": 0.07,
+        "total": 40.99,
+        "max_drawdown": -157.46,
+        "worst_trade": -49.75,
+        "pnl_2022": -55.8
+      }
+    },
+    "oos_skipped_months_last_year": [
+      1,
+      4,
+      5,
+      6,
+      9
+    ],
+    "always_short_gross_mean": -2.787125022625666,
+    "always_short_median": 0.804626152465291,
+    "early_roll": {
+      "Always short": {
+        "trades": 238,
+        "mean_per_trade": -1.54,
+        "hit_rate": 0.58,
+        "sharpe_ann": -0.25,
+        "total": -365.43,
+        "max_drawdown": -622.41,
+        "worst_trade": -226.17,
+        "pnl_2022": -136.13
+      },
+      "Seasonal filter (out-of-sample)": {
+        "trades": 166,
+        "mean_per_trade": 0.06,
+        "hit_rate": 0.61,
+        "sharpe_ann": 0.01,
+        "total": 10.74,
+        "max_drawdown": -244.28,
+        "worst_trade": -137.59,
+        "pnl_2022": -49.71
+      },
+      "jan_mean": -21.92,
+      "aug_mean": 6.67
+    },
+    "daily_vrp_mean": 0.13031589798255733,
+    "daily_vrp_share_positive": 0.590982940698619,
+    "naive_returns_vrp_mean": -2.875221952389591,
+    "slope_by_month": [
+      -3.54,
+      0.65,
+      2.24,
+      3.78,
+      3.59,
+      1.42,
+      0.45,
+      2.63,
+      7.08,
+      8.78,
+      4.01,
+      -0.99
+    ]
+  },
+  "skew": {
+    "skew_by_month": [
+      0.06,
+      0.013,
+      -0.013,
+      -0.01,
+      -0.004,
+      0.006,
+      -0.013,
+      -0.01,
+      0.007,
+      0.04,
+      0.067,
+      0.074
+    ],
+    "quintiles": {
+      "Q1 low": {
+        "fwd_ret": -3.28,
+        "max_up": 6.33,
+        "rv": 44.31,
+        "pnl": -1.57,
+        "n": 41
+      },
+      "Q2": {
+        "fwd_ret": -1.4,
+        "max_up": 9.33,
+        "rv": 47.94,
+        "pnl": 2.8,
+        "n": 40
+      },
+      "Q3": {
+        "fwd_ret": -4.49,
+        "max_up": 8.48,
+        "rv": 49.31,
+        "pnl": -7.43,
+        "n": 40
+      },
+      "Q4": {
+        "fwd_ret": 0.04,
+        "max_up": 10.64,
+        "rv": 53.65,
+        "pnl": -8.83,
+        "n": 40
+      },
+      "Q5 high": {
+        "fwd_ret": 0.28,
+        "max_up": 10.42,
+        "rv": 53.79,
+        "pnl": -10.16,
+        "n": 40
+      }
+    },
+    "regressions": {
+      "fwd_ret": {
+        "slope_per_sd": 1.03,
+        "t": 1.36,
+        "n": 201
+      },
+      "max_up": {
+        "slope_per_sd": 1.09,
+        "t": 1.99,
+        "n": 201
+      },
+      "rv": {
+        "slope_per_sd": 2.72,
+        "t": 1.88,
+        "n": 201
+      },
+      "pnl": {
+        "slope_per_sd": -2.74,
+        "t": -2.42,
+        "n": 201
+      }
+    },
+    "combined_from": "2010-01-04",
+    "combined": {
+      "Seasonal filter (out-of-sample)": {
+        "trades": 122,
+        "mean_per_trade": -0.45,
+        "hit_rate": 0.59,
+        "sharpe_ann": -0.11,
+        "total": -54.46,
+        "max_drawdown": -157.46,
+        "worst_trade": -49.75,
+        "pnl_2022": -55.8
+      },
+      "Seasonal + skew filter": {
+        "trades": 60,
+        "mean_per_trade": 0.47,
+        "hit_rate": 0.63,
+        "sharpe_ann": 0.09,
+        "total": 28.01,
+        "max_drawdown": -84.98,
+        "worst_trade": -43.06,
+        "pnl_2022": 4.99
+      }
+    },
+    "today": {
+      "date": "2026-11-13",
+      "skew_vol_pts": 11.77,
+      "skew_norm": 0.151,
+      "pctile_all_days": 0.939,
+      "pctile_same_month": 0.804,
+      "anomaly": 0.084
+    }
+  }
+}
