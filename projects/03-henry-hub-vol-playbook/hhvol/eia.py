@@ -53,7 +53,7 @@ def summarise(w: pd.DataFrame) -> dict:
 
 
 def by_bucket(w: pd.DataFrame, key) -> pd.DataFrame:
-    g = w.groupby(key)["log_ratio"]
+    g = w.groupby(key, observed=False)["log_ratio"]
     res = pd.DataFrame({"geo_mean_ratio": np.exp(g.mean()), "weeks": g.size(),
                         "se": g.std() / np.sqrt(g.size())})
     res["lo"] = np.exp(g.mean() - 1.96 * res["se"])
@@ -89,7 +89,7 @@ def iv_change_by_weekday(df: pd.DataFrame) -> pd.Series:
         ["Mon", "Tue", "Wed", "Thu", "Fri"])))
 
 
-def run(df: pd.DataFrame, figdir) -> dict:
+def run(df: pd.DataFrame, outdir) -> dict:
     S.apply()
     w = weekly_ratios(df, "range")
     res = {"range": summarise(w), "return_variance_ratio": variance_ratio(df)}
@@ -126,7 +126,7 @@ def run(df: pd.DataFrame, figdir) -> dict:
     ax.xaxis.set_major_locator(S.mpl.ticker.MaxNLocator(integer=True))
     S.note(ax, "Dots: yearly geometric mean, bars: 95% CI. Front-month NG, log(high/low). "
                "Holiday weeks excluded.")
-    S.save(fig, f"{figdir}/01_eia_thursday_by_year.png")
+    S.save(fig, f"{outdir}/01_eia_thursday_by_year.png")
 
     # Figure: IV change by weekday
     iv = iv_change_by_weekday(df)
@@ -137,5 +137,5 @@ def run(df: pd.DataFrame, figdir) -> dict:
     ax.set_title("Average daily change in 30d ATM implied vol, by weekday")
     ax.set_ylabel("vol points")
     S.note(ax, "Henry Hub options, 2007-2026.")
-    S.save(fig, f"{figdir}/02_iv_change_by_weekday.png")
+    S.save(fig, f"{outdir}/02_iv_change_by_weekday.png")
     return res

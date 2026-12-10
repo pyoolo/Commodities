@@ -29,7 +29,7 @@ def seasonal_anomaly(s: pd.Series) -> pd.Series:
     return (s - past_mean).where(count >= 60)
 
 
-def run(df: pd.DataFrame, figdir) -> dict:
+def run(df: pd.DataFrame, outdir) -> dict:
     S.apply()
     res = {}
     sk = df["skew_norm"]
@@ -83,7 +83,7 @@ def run(df: pd.DataFrame, figdir) -> dict:
     ax.set_title("Short 1-month variance: adding the call-skew filter")
     ax.legend(loc="lower left")
     S.note(ax, "Both rules use only information available at entry. Net of 1 vol point per trade.")
-    S.save(fig, f"{figdir}/09_skew_filter_cumulative.png")
+    S.save(fig, f"{outdir}/09_skew_filter_cumulative.png")
 
     # Today's reading
     last = sk.dropna().index[-1]
@@ -112,7 +112,7 @@ def run(df: pd.DataFrame, figdir) -> dict:
     ax.set_title("Henry Hub smile: call skew by calendar month")
     ax.legend(loc="upper center", ncol=3)
     S.note(ax, "Positive = upside calls more expensive than downside puts. 30-day options, 2007-2026.")
-    S.save(fig, f"{figdir}/07_skew_by_month.png")
+    S.save(fig, f"{outdir}/07_skew_by_month.png")
 
     # Figure: quintile outcomes (two panels, one measure each - no dual axis)
     fig, axes = S.plt.subplots(1, 2, figsize=(9, 3.4))
@@ -128,5 +128,5 @@ def run(df: pd.DataFrame, figdir) -> dict:
                  x=0.06, ha="left", fontweight="bold", fontsize=11.5)
     S.note(axes[0], "Monthly non-overlapping observations. Skew anomaly uses past data only.")
     fig.tight_layout()
-    S.save(fig, f"{figdir}/08_skew_quintiles.png")
+    S.save(fig, f"{outdir}/08_skew_quintiles.png")
     return res

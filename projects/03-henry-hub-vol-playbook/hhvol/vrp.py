@@ -1,8 +1,9 @@
 """Module 2 - seasonal volatility risk premium and a short-variance backtest.
 
 Trade: on the first trading day of each month, sell a 1-month variance swap
-on front-month Henry Hub, struck at 30d ATM implied vol (a proxy for the
-variance-swap strike), held for 21 trading days.
+on front-month Henry Hub, held for 21 trading days. The strike is the
+model-free variance strike from the 30-day smile (see
+``data.variance_strike``); 30d ATM implied vol is the robustness check.
 
 P&L in vega-notional vol points:  (K^2 - RV^2) / (2K)
 so a 1 vol point drop in RV at K is ~1 point of P&L, while a spike in RV costs
@@ -15,15 +16,30 @@ import pandas as pd
 from scipy import stats
 
 from . import style as S
-from .data import forward_realized_vol
+from .data import forward_realized_vol, variance_strike
 
 H = 21
 COST = 1.0  # vol points per trade (bid/ask + hedging slippage, assumption)
 
 
-def monthly_trades(df: pd.DataFrame, col: str = "ret") -> pd.DataFrame:
-    d = df.dropna(subset=["iv_atm"]).copy()
+def short_var_pnl(k: float, rv: float, cost: float = COST) -> float:
+    """P&L of a short variance swap in vega-notional vol points.
+
+    ``k`` and ``rv`` are annualised vols in %. (K^2 - RV^2) / 2K is about
+    K - RV for small moves but costs more than linearly when RV spikes. When
+    realised equals the strike the payoff is exactly minus the cost.
+    """
+    k, rv = k / 100, rv / 100
+    return (k ** 2 - rv ** 2) / (2 * k) * 100 - cost
+
+
+def monthly_trades(df: pd.DataFrame, col: str = "ret", strike: str = "smile") -> pd.DataFrame:
+    """One short 1-month variance trade per month, entered on the first
+    trading day with an implied vol. ``strike`` is "smile" (model-free
+    variance strike) or "atm" (30d ATM implied vol)."""
+    d = df.dropna(subset=["iv_atm"])
     entries = d.groupby([d.index.year, d.index.month]).head(1).index
+    k_all = variance_strike(df, entries) if strike == "smile" else df.loc[entries, "iv_atm"]
     ret = df[col]
     pos = {t: i for i, t in enumerate(df.index)}
     rows = []
@@ -32,11 +48,11 @@ def monthly_trades(df: pd.DataFrame, col: str = "ret") -> pd.DataFrame:
         window = ret.iloc[i + 1:i + 1 + H]
         if len(window) < H or window.isna().any():
             continue
-        k = df.at[t, "iv_atm"] / 100
-        rv = np.sqrt((window ** 2).mean() * 252)
+        k = float(k_all.loc[t])
+        rv = float(np.sqrt((window ** 2).mean() * 252) * 100)
         rows.append({"entry": t, "exit": window.index[-1], "month": t.month,
-                     "iv": k * 100, "rv": rv * 100,
-                     "pnl": (k ** 2 - rv ** 2) / (2 * k) * 100 - COST})
+                     "iv_atm": float(df.at[t, "iv_atm"]), "iv": k, "rv": rv,
+                     "pnl": short_var_pnl(k, rv)})
     return pd.DataFrame(rows).set_index("entry")
 
 
@@ -66,7 +82,7 @@ def perf(pnl: pd.Series) -> dict:
     }
 
 
-def run(df: pd.DataFrame, figdir) -> dict:
+def run(df: pd.DataFrame, outdir) -> dict:
     S.apply()
     tr = monthly_trades(df)
     res = {"period": [str(tr.index.min().date()), str(tr.index.max().date())]}
@@ -95,15 +111,23 @@ def run(df: pd.DataFrame, figdir) -> dict:
     res["always_short_gross_mean"] = float((always + COST).mean())
     res["always_short_median"] = float(always.median())
 
-    # robustness: roll 5 days before expiry
-    tr_e = monthly_trades(df, "ret_early")
-    res["early_roll"] = {
-        "Always short": {k: round(v, 2) for k, v in perf(tr_e["pnl"]).items()},
-        "Seasonal filter (out-of-sample)": {k: round(v, 2) for k, v in perf(
-            tr_e["pnl"].where(oos_seasonal_filter(tr_e), 0.0)).items()},
-        "jan_mean": round(float(tr_e.loc[tr_e.month == 1, "pnl"].mean()), 2),
-        "aug_mean": round(float(tr_e.loc[tr_e.month == 8, "pnl"].mean()), 2),
-    }
+    res["strike_minus_atm_mean"] = round(float((tr["iv"] - tr["iv_atm"]).mean()), 2)
+    res["strike_minus_atm_by_month"] = (tr["iv"] - tr["iv_atm"]).groupby(
+        tr["month"]).mean().round(2).tolist()
+
+    # robustness: roll at expiry (with the generic) and the ATM strike
+    res["robustness"] = {}
+    for name, (col, strike) in {"Roll at expiry": ("ret_expiry", "smile"),
+                                "ATM strike": ("ret", "atm"),
+                                "Roll at expiry, ATM strike": ("ret_expiry", "atm")}.items():
+        tr_r = monthly_trades(df, col, strike)
+        res["robustness"][name] = {
+            "Always short": {k: round(v, 2) for k, v in perf(tr_r["pnl"]).items()},
+            "Seasonal filter (out-of-sample)": {k: round(v, 2) for k, v in perf(
+                tr_r["pnl"].where(oos_seasonal_filter(tr_r), 0.0)).items()},
+            "jan_mean": round(float(tr_r.loc[tr_r.month == 1, "pnl"].mean()), 2),
+            "aug_mean": round(float(tr_r.loc[tr_r.month == 8, "pnl"].mean()), 2),
+        }
 
     # daily-level VRP summary (overlapping, descriptive only)
     rv = forward_realized_vol(df["ret"], H)
@@ -116,15 +140,15 @@ def run(df: pd.DataFrame, figdir) -> dict:
     # Figure: seasonal IV vs RV
     fig, ax = S.plt.subplots(figsize=(8, 3.6))
     m = np.arange(1, 13)
-    ax.plot(m, seas["iv"], "o-", color=S.BLUE, label="Implied (30d ATM, at entry)")
+    ax.plot(m, seas["iv"], "o-", color=S.BLUE, label="Variance strike (30d smile, at entry)")
     ax.plot(m, seas["rv"], "o-", color=S.ORANGE, label="Realised (next 21 days)")
     ax.set_xticks(m, S.MONTHS)
     ax.set_ylabel("annualised vol, %")
     ax.set_title("Henry Hub: implied vs subsequently realised vol, by month")
     ax.legend(loc="upper center", ncol=2)
     S.note(ax, f"Monthly non-overlapping windows, {res['period'][0][:4]}-{res['period'][1][:4]}. "
-               "Roll-adjusted front-month returns.")
-    S.save(fig, f"{figdir}/03_seasonal_iv_vs_rv.png")
+               "Front month rolled 5 trading days before expiry.")
+    S.save(fig, f"{outdir}/03_seasonal_iv_vs_rv.png")
 
     # Figure: P&L by entry month
     fig, ax = S.plt.subplots(figsize=(8, 3.4))
@@ -138,8 +162,8 @@ def run(df: pd.DataFrame, figdir) -> dict:
     ax.set_ylabel("vol points per trade")
     ax.set_ylim(seas["pnl"].min() - 6, seas["pnl"].max() + 5)
     ax.set_title("Short 1-month variance: average P&L by entry month")
-    S.note(ax, f"Net of {COST:.0f} vol point cost. Strike = 30d ATM implied vol.")
-    S.save(fig, f"{figdir}/04_short_var_pnl_by_month.png")
+    S.note(ax, f"Net of {COST:.0f} vol point cost. Strike = model-free variance strike from the 30d smile.")
+    S.save(fig, f"{outdir}/04_short_var_pnl_by_month.png")
 
     # Figure: cumulative P&L
     fig, ax = S.plt.subplots(figsize=(8, 3.8))
@@ -151,7 +175,7 @@ def run(df: pd.DataFrame, figdir) -> dict:
     ax.set_title("Short 1-month Henry Hub variance: cumulative P&L")
     ax.legend(loc="lower left")
     S.note(ax, "Dashed line uses hindsight to pick the months and is shown only as a ceiling.")
-    S.save(fig, f"{figdir}/05_short_var_cumulative.png")
+    S.save(fig, f"{outdir}/05_short_var_cumulative.png")
 
     # Figure: curve slope seasonality (context)
     sl = df["slope"].groupby(df.index.month).mean()
@@ -162,7 +186,7 @@ def run(df: pd.DataFrame, figdir) -> dict:
     ax.set_ylabel("NG2 / NG1 - 1, %")
     ax.set_title("Henry Hub curve: 2nd vs 1st contract, average by month")
     S.note(ax, "Positive = contango. Storage carry builds into autumn; winter is backwardated.")
-    S.save(fig, f"{figdir}/06_curve_slope_by_month.png")
+    S.save(fig, f"{outdir}/06_curve_slope_by_month.png")
     res["slope_by_month"] = sl.round(2).tolist()
-    tr.to_csv(f"{figdir}/../results/short_var_trades.csv", float_format="%.3f")
+    tr.to_csv(f"{outdir}/short_var_trades.csv", float_format="%.3f")
     return res

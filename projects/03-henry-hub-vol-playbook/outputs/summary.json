@@ -4,11 +4,12 @@
     "end": "2026-11-16",
     "days": 5007
   },
+  "roll_days_before_expiry": 5,
   "roll_check": {
-    "roll_days": 239,
-    "wide_spread_roll_days": 69,
-    "match_rate_roll_days": 0.8260869565217391,
-    "match_rate_other_days": 0.1490857946554149,
+    "roll_days": 238,
+    "wide_spread_roll_days": 68,
+    "match_rate_roll_days": 0.8382352941176471,
+    "match_rate_other_days": 0.14898102600140548,
     "max_naive_roll_jump_pct": 64.39740946933206
   },
   "eia_thursday": {
@@ -17,31 +18,31 @@
       "geo_mean_ratio": 1.1288795664089255,
       "share_weeks_thu_bigger": 0.5985997666277713,
       "t_stat": 8.958629872434338,
-      "p_value": 2.0205042301893265e-18
+      "p_value": 2.020504230189324e-18
     },
     "return_variance_ratio": {
-      "ratio": 1.1646228096907523,
-      "lo": 0.9340037150613375,
-      "hi": 1.5083483079018487,
+      "ratio": 1.070207656760879,
+      "lo": 0.9293483941744889,
+      "hi": 1.233826070187793,
       "weeks": 1008
     },
     "return_variance_ratio_by_era": {
       "2007-14": {
-        "ratio": 1.5289353141247866,
-        "lo": 1.24674431168444,
-        "hi": 1.8559346105450871,
+        "ratio": 1.546859805762134,
+        "lo": 1.262573036351708,
+        "hi": 1.8746704838122472,
         "weeks": 405
       },
       "2015-20": {
-        "ratio": 0.9757871707359855,
-        "lo": 0.7474113680007514,
-        "hi": 1.2543034790032799,
+        "ratio": 1.0300259443326771,
+        "lo": 0.7832197192566145,
+        "hi": 1.3277065272484525,
         "weeks": 306
       },
       "2021-26": {
-        "ratio": 1.0598112305918757,
-        "lo": 0.6639199146358834,
-        "hi": 1.7152520564536606,
+        "ratio": 0.8156611986899972,
+        "lo": 0.6139770869107416,
+        "hi": 1.0549055289758769,
         "weeks": 297
       }
     },
@@ -101,170 +102,233 @@
     ],
     "seasonal": {
       "1": {
-        "iv": 54.56,
-        "rv": 72.01,
-        "pnl": -34.39,
+        "iv": 54.91,
+        "rv": 66.08,
+        "pnl": -21.26,
         "n": 20,
-        "t": -1.98,
-        "median_pnl": -0.63
+        "t": -1.79,
+        "median_pnl": 0.13
       },
       "2": {
-        "iv": 53.46,
-        "rv": 49.81,
-        "pnl": 1.16,
+        "iv": 53.72,
+        "rv": 48.24,
+        "pnl": 2.98,
         "n": 20,
-        "t": 0.41,
-        "median_pnl": 1.68
+        "t": 1.15,
+        "median_pnl": 2.66
       },
       "3": {
-        "iv": 44.59,
-        "rv": 43.17,
-        "pnl": -0.33,
+        "iv": 45.3,
+        "rv": 42.8,
+        "pnl": 0.68,
         "n": 20,
-        "t": -0.17,
-        "median_pnl": -0.77
+        "t": 0.36,
+        "median_pnl": 0.78
       },
       "4": {
-        "iv": 44.51,
-        "rv": 43.92,
-        "pnl": -1.65,
+        "iv": 45.18,
+        "rv": 42.91,
+        "pnl": 0.03,
         "n": 20,
-        "t": -0.6,
-        "median_pnl": -0.29
+        "t": 0.01,
+        "median_pnl": 0.83
       },
       "5": {
-        "iv": 45.09,
-        "rv": 46.0,
-        "pnl": -2.64,
+        "iv": 45.71,
+        "rv": 45.35,
+        "pnl": -1.35,
         "n": 20,
-        "t": -1.44,
-        "median_pnl": -2.39
+        "t": -0.74,
+        "median_pnl": -1.27
       },
       "6": {
-        "iv": 46.18,
-        "rv": 45.44,
-        "pnl": -0.89,
+        "iv": 46.84,
+        "rv": 44.68,
+        "pnl": 0.38,
         "n": 20,
-        "t": -0.43,
-        "median_pnl": 0.38
+        "t": 0.17,
+        "median_pnl": 1.72
       },
       "7": {
-        "iv": 46.46,
-        "rv": 43.79,
-        "pnl": 0.84,
+        "iv": 47.08,
+        "rv": 43.18,
+        "pnl": 1.93,
         "n": 20,
-        "t": 0.4,
-        "median_pnl": 2.9
+        "t": 0.9,
+        "median_pnl": 3.54
       },
       "8": {
-        "iv": 48.79,
-        "rv": 40.38,
-        "pnl": 6.25,
+        "iv": 48.98,
+        "rv": 39.8,
+        "pnl": 6.85,
         "n": 20,
-        "t": 3.69,
-        "median_pnl": 5.35
+        "t": 3.85,
+        "median_pnl": 5.38
       },
       "9": {
-        "iv": 49.78,
-        "rv": 48.88,
-        "pnl": -1.48,
+        "iv": 50.13,
+        "rv": 47.23,
+        "pnl": 0.78,
         "n": 20,
-        "t": -0.46,
-        "median_pnl": 2.58
+        "t": 0.31,
+        "median_pnl": 3.05
       },
       "10": {
-        "iv": 51.82,
-        "rv": 48.96,
-        "pnl": 1.38,
+        "iv": 52.2,
+        "rv": 45.9,
+        "pnl": 4.6,
         "n": 20,
-        "t": 0.87,
-        "median_pnl": 1.45
+        "t": 3.26,
+        "median_pnl": 4.56
       },
       "11": {
-        "iv": 55.17,
-        "rv": 56.84,
-        "pnl": -7.21,
+        "iv": 55.48,
+        "rv": 54.78,
+        "pnl": -4.54,
         "n": 19,
-        "t": -0.92,
-        "median_pnl": 0.74
+        "t": -0.6,
+        "median_pnl": 2.82
       },
       "12": {
-        "iv": 55.9,
-        "rv": 60.5,
-        "pnl": -6.81,
+        "iv": 56.55,
+        "rv": 58.46,
+        "pnl": -3.77,
         "n": 19,
-        "t": -2.5,
-        "median_pnl": -5.64
+        "t": -1.63,
+        "median_pnl": -4.52
       }
     },
     "strategies": {
       "Always short": {
         "trades": 238,
-        "mean_per_trade": -3.79,
-        "hit_rate": 0.55,
-        "sharpe_ann": -0.48,
-        "total": -901.34,
-        "max_drawdown": -1096.04,
-        "worst_trade": -296.65,
-        "pnl_2022": -295.31
+        "mean_per_trade": -1.03,
+        "hit_rate": 0.61,
+        "sharpe_ann": -0.17,
+        "total": -245.49,
+        "max_drawdown": -528.86,
+        "worst_trade": -224.7,
+        "pnl_2022": -139.47
       },
       "Skip Dec-Jan (in-sample, look-ahead)": {
         "trades": 199,
-        "mean_per_trade": -0.42,
-        "hit_rate": 0.58,
-        "sharpe_ann": -0.09,
-        "total": -84.12,
-        "max_drawdown": -289.49,
-        "worst_trade": -141.38,
-        "pnl_2022": -80.81
+        "mean_per_trade": 1.26,
+        "hit_rate": 0.64,
+        "sharpe_ann": 0.29,
+        "total": 251.45,
+        "max_drawdown": -219.76,
+        "worst_trade": -135.19,
+        "pnl_2022": -72.07
       },
       "Seasonal filter (out-of-sample)": {
-        "trades": 158,
-        "mean_per_trade": 0.26,
-        "hit_rate": 0.59,
-        "sharpe_ann": 0.07,
-        "total": 40.99,
-        "max_drawdown": -157.46,
-        "worst_trade": -49.75,
-        "pnl_2022": -55.8
+        "trades": 185,
+        "mean_per_trade": 0.42,
+        "hit_rate": 0.62,
+        "sharpe_ann": 0.09,
+        "total": 78.52,
+        "max_drawdown": -259.64,
+        "worst_trade": -135.19,
+        "pnl_2022": -86.35
       }
     },
     "oos_skipped_months_last_year": [
       1,
       4,
-      5,
-      6,
-      9
+      5
     ],
-    "always_short_gross_mean": -2.787125022625666,
-    "always_short_median": 0.804626152465291,
-    "early_roll": {
-      "Always short": {
-        "trades": 238,
-        "mean_per_trade": -1.54,
-        "hit_rate": 0.58,
-        "sharpe_ann": -0.25,
-        "total": -365.43,
-        "max_drawdown": -622.41,
-        "worst_trade": -226.17,
-        "pnl_2022": -136.13
+    "always_short_gross_mean": -0.03147441333448591,
+    "always_short_median": 2.628975445621186,
+    "strike_minus_atm_mean": 0.48,
+    "strike_minus_atm_by_month": [
+      0.35,
+      0.26,
+      0.71,
+      0.68,
+      0.62,
+      0.66,
+      0.62,
+      0.2,
+      0.35,
+      0.38,
+      0.32,
+      0.65
+    ],
+    "robustness": {
+      "Roll at expiry": {
+        "Always short": {
+          "trades": 238,
+          "mean_per_trade": -3.27,
+          "hit_rate": 0.56,
+          "sharpe_ann": -0.41,
+          "total": -778.06,
+          "max_drawdown": -998.49,
+          "worst_trade": -294.81,
+          "pnl_2022": -298.97
+        },
+        "Seasonal filter (out-of-sample)": {
+          "trades": 169,
+          "mean_per_trade": 0.61,
+          "hit_rate": 0.6,
+          "sharpe_ann": 0.16,
+          "total": 103.61,
+          "max_drawdown": -147.07,
+          "worst_trade": -47.99,
+          "pnl_2022": -58.97
+        },
+        "jan_mean": -33.73,
+        "aug_mean": 6.43
       },
-      "Seasonal filter (out-of-sample)": {
-        "trades": 166,
-        "mean_per_trade": 0.06,
-        "hit_rate": 0.61,
-        "sharpe_ann": 0.01,
-        "total": 10.74,
-        "max_drawdown": -244.28,
-        "worst_trade": -137.59,
-        "pnl_2022": -49.71
+      "ATM strike": {
+        "Always short": {
+          "trades": 238,
+          "mean_per_trade": -1.54,
+          "hit_rate": 0.58,
+          "sharpe_ann": -0.25,
+          "total": -365.43,
+          "max_drawdown": -622.41,
+          "worst_trade": -226.17,
+          "pnl_2022": -136.13
+        },
+        "Seasonal filter (out-of-sample)": {
+          "trades": 166,
+          "mean_per_trade": 0.06,
+          "hit_rate": 0.61,
+          "sharpe_ann": 0.01,
+          "total": 10.74,
+          "max_drawdown": -244.28,
+          "worst_trade": -137.59,
+          "pnl_2022": -49.71
+        },
+        "jan_mean": -21.92,
+        "aug_mean": 6.67
       },
-      "jan_mean": -21.92,
-      "aug_mean": 6.67
+      "Roll at expiry, ATM strike": {
+        "Always short": {
+          "trades": 238,
+          "mean_per_trade": -3.79,
+          "hit_rate": 0.55,
+          "sharpe_ann": -0.48,
+          "total": -901.34,
+          "max_drawdown": -1096.04,
+          "worst_trade": -296.65,
+          "pnl_2022": -295.31
+        },
+        "Seasonal filter (out-of-sample)": {
+          "trades": 158,
+          "mean_per_trade": 0.26,
+          "hit_rate": 0.59,
+          "sharpe_ann": 0.07,
+          "total": 40.99,
+          "max_drawdown": -157.46,
+          "worst_trade": -49.75,
+          "pnl_2022": -55.8
+        },
+        "jan_mean": -34.39,
+        "aug_mean": 6.25
+      }
     },
-    "daily_vrp_mean": 0.13031589798255733,
-    "daily_vrp_share_positive": 0.590982940698619,
-    "naive_returns_vrp_mean": -2.875221952389591,
+    "daily_vrp_mean": 1.8415585478590646,
+    "daily_vrp_share_positive": 0.6389114541023558,
+    "naive_returns_vrp_mean": -2.8752219523896,
     "slope_by_month": [
       -3.54,
       0.65,
@@ -297,84 +361,84 @@
     ],
     "quintiles": {
       "Q1 low": {
-        "fwd_ret": -3.28,
-        "max_up": 6.33,
-        "rv": 44.31,
-        "pnl": -1.57,
+        "fwd_ret": -3.6,
+        "max_up": 6.11,
+        "rv": 43.21,
+        "pnl": 0.95,
         "n": 41
       },
       "Q2": {
-        "fwd_ret": -1.4,
-        "max_up": 9.33,
-        "rv": 47.94,
-        "pnl": 2.8,
+        "fwd_ret": -1.37,
+        "max_up": 9.08,
+        "rv": 46.78,
+        "pnl": 4.2,
         "n": 40
       },
       "Q3": {
-        "fwd_ret": -4.49,
-        "max_up": 8.48,
-        "rv": 49.31,
-        "pnl": -7.43,
+        "fwd_ret": -5.55,
+        "max_up": 7.29,
+        "rv": 47.33,
+        "pnl": -3.89,
         "n": 40
       },
       "Q4": {
-        "fwd_ret": 0.04,
-        "max_up": 10.64,
-        "rv": 53.65,
-        "pnl": -8.83,
+        "fwd_ret": -0.86,
+        "max_up": 9.5,
+        "rv": 50.36,
+        "pnl": -3.34,
         "n": 40
       },
       "Q5 high": {
-        "fwd_ret": 0.28,
-        "max_up": 10.42,
-        "rv": 53.79,
-        "pnl": -10.16,
+        "fwd_ret": -0.21,
+        "max_up": 10.16,
+        "rv": 52.23,
+        "pnl": -8.1,
         "n": 40
       }
     },
     "regressions": {
       "fwd_ret": {
-        "slope_per_sd": 1.03,
-        "t": 1.36,
+        "slope_per_sd": 1.02,
+        "t": 1.32,
         "n": 201
       },
       "max_up": {
-        "slope_per_sd": 1.09,
-        "t": 1.99,
+        "slope_per_sd": 1.01,
+        "t": 1.9,
         "n": 201
       },
       "rv": {
-        "slope_per_sd": 2.72,
-        "t": 1.88,
+        "slope_per_sd": 2.43,
+        "t": 1.77,
         "n": 201
       },
       "pnl": {
-        "slope_per_sd": -2.74,
-        "t": -2.42,
+        "slope_per_sd": -2.69,
+        "t": -2.64,
         "n": 201
       }
     },
     "combined_from": "2010-01-04",
     "combined": {
       "Seasonal filter (out-of-sample)": {
-        "trades": 122,
-        "mean_per_trade": -0.45,
-        "hit_rate": 0.59,
-        "sharpe_ann": -0.11,
-        "total": -54.46,
-        "max_drawdown": -157.46,
-        "worst_trade": -49.75,
-        "pnl_2022": -55.8
+        "trades": 149,
+        "mean_per_trade": -0.46,
+        "hit_rate": 0.62,
+        "sharpe_ann": -0.09,
+        "total": -69.0,
+        "max_drawdown": -259.64,
+        "worst_trade": -135.19,
+        "pnl_2022": -86.35
       },
       "Seasonal + skew filter": {
-        "trades": 60,
-        "mean_per_trade": 0.47,
-        "hit_rate": 0.63,
-        "sharpe_ann": 0.09,
-        "total": 28.01,
-        "max_drawdown": -84.98,
-        "worst_trade": -43.06,
-        "pnl_2022": 4.99
+        "trades": 76,
+        "mean_per_trade": 2.21,
+        "hit_rate": 0.67,
+        "sharpe_ann": 0.55,
+        "total": 167.69,
+        "max_drawdown": -49.53,
+        "worst_trade": -22.49,
+        "pnl_2022": 9.25
       }
     },
     "today": {

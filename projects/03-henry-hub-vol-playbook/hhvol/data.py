@@ -14,6 +14,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from commodities_core.contracts import contract_calendar, generic_roll_days
+from commodities_core.implied_variance import smile_variance
+from commodities_core.rolls import ROLL_DAYS_BEFORE_EXPIRY, front_returns
+
 VOL_COLS = ["iv_atm", "iv_m1", "iv_m2", "iv_90", "iv_95", "iv_975",
             "iv_1025", "iv_105", "iv_110"]
 
@@ -36,51 +40,62 @@ def load_sheet(path: str | Path, sheet: str = "NatGas") -> pd.DataFrame:
     return df.dropna(subset=["f1"])
 
 
-def nymex_ng_roll_days(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
-    """First trading day on which generic NG1 points to the next contract.
+SMILE_MONEYNESS = {"iv_90": 0.90, "iv_95": 0.95, "iv_975": 0.975, "iv_atm": 1.0,
+                   "iv_1025": 1.025, "iv_105": 1.05, "iv_110": 1.10}
 
-    NYMEX Henry Hub futures stop trading 3 business days before the first
-    calendar day of the delivery month, i.e. on the 3rd-to-last trading day of
-    the prior month. The generic series rolls on the following trading day.
-    The data's own trading days are used as the business-day calendar, so
-    exchange holidays are handled automatically.
+
+def ng_calendar(index: pd.DatetimeIndex) -> pd.DataFrame:
+    """NYMEX Henry Hub contract calendar on the data's own trading days.
+
+    NG stops trading 3 business days before the first calendar day of the
+    delivery month, i.e. on the third-to-last trading day of the prior month;
+    the generic NG1 rolls on the next trading day (the second-to-last of the
+    month). The rule lives in :mod:`commodities_core.contracts`, shared with
+    the EDHEC thesis.
     """
-    s = pd.Series(index, index=index)
-    by_month = s.groupby([index.year, index.month])
-    rolls = []
-    for _, days in by_month:
-        if len(days) >= 3:
-            rolls.append(days.iloc[-2])  # day after the 3rd-to-last
-    return pd.DatetimeIndex(rolls)
+    return contract_calendar("NG", index)
 
 
-def add_returns(df: pd.DataFrame) -> pd.DataFrame:
+def add_returns(df: pd.DataFrame, roll_days: int = ROLL_DAYS_BEFORE_EXPIRY) -> pd.DataFrame:
     """Add roll-adjusted daily log returns of the front month.
 
-    On a roll day the naive return f1_t / f1_{t-1} compares two different
-    contracts. The correct P&L of holding the front month is f1_t / f2_{t-1}
-    (yesterday's 2nd contract is today's 1st).
+    Main specification (``ret``): the thesis convention, leaving the front
+    contract ``roll_days`` (5) trading days before its last trading day, so
+    the position is never in the expiry week, when squeezes happen
+    (Jan-2022, Jan-2026). Robustness (``ret_expiry``): hold the front
+    contract up to expiry and roll with the generic. ``ret_naive`` ignores
+    the roll altogether and is kept only to show what that costs.
+
+    On the generic roll day the naive return f1_t / f1_{t-1} compares two
+    different contracts; the correct P&L is f1_t / f2_{t-1}.
     """
     df = df.copy()
-    rolls = nymex_ng_roll_days(df.index)
-    df["is_roll"] = df.index.isin(rolls)
-    naive = np.log(df["f1"] / df["f1"].shift(1))
-    rolled = np.log(df["f1"] / df["f2"].shift(1))
-    df["ret_naive"] = naive
-    df["ret"] = np.where(df["is_roll"], rolled, naive)
-    # Robustness: roll 5 trading days early, i.e. never hold the contract in
-    # its last week, when expiry squeezes happen (Jan-2022, Jan-2026).
-    pos = np.flatnonzero(df["is_roll"].values)
-    early = np.zeros(len(df), dtype=bool)
-    for p in pos:
-        early[max(p - 5, 0):p] = True
-    df["ret_early"] = np.where(early, np.log(df["f2"] / df["f2"].shift(1)), df["ret"])
+    cal = ng_calendar(df.index)
+    main = front_returns(df, cal, roll_days=roll_days).reindex(df.index)
+    expiry = front_returns(df, cal, roll_days=0).reindex(df.index)
+    df["is_roll"] = df.index.isin(generic_roll_days(cal, df.index))
+    df["ret_naive"] = np.log(df["f1"] / df["f1"].shift(1))
+    df["ret"] = main["ret"]
+    df["ret_expiry"] = expiry["ret"]
     # Parkinson-style daily range (log high/low), in %
     df["range"] = np.log(df["high"] / df["low"]) * 100
     df["skew"] = df["iv_110"] - df["iv_90"]
     df["skew_norm"] = df["skew"] / df["iv_atm"]
     df["slope"] = (df["f2"] / df["f1"] - 1) * 100
     return df
+
+
+def variance_strike(df: pd.DataFrame, dates=None) -> pd.Series:
+    """Model-free 30-day variance-swap strike, as a vol in %, from the seven
+    smile points (Britten-Jones and Neuberger, 2000), via
+    :func:`commodities_core.implied_variance.smile_variance`. Falls back to
+    ATM implied vol where the smile is missing.
+    """
+    d = df if dates is None else df.loc[dates]
+    cols = list(SMILE_MONEYNESS)
+    var = smile_variance(np.array(list(SMILE_MONEYNESS.values())), d[cols].to_numpy() / 100)
+    k = pd.Series(np.sqrt(var) * 100, index=d.index)
+    return k.fillna(d["iv_atm"])
 
 
 def roll_check(df: pd.DataFrame, min_gap: float = 0.04) -> dict:
