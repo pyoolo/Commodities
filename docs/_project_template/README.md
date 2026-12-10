@@ -19,7 +19,7 @@ other way, with the reason they did not.
 
 ## Results
 
-![Figure](outputs/figure.png)
+Embed the main figure from `outputs/`, e.g. `![Main result](outputs/main_result.png)`.
 
 | | Metric |
 |---|---|

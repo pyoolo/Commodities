@@ -188,5 +188,6 @@ def run(df: pd.DataFrame, outdir) -> dict:
     S.note(ax, "Positive = contango. Storage carry builds into autumn; winter is backwardated.")
     S.save(fig, f"{outdir}/06_curve_slope_by_month.png")
     res["slope_by_month"] = sl.round(2).tolist()
-    tr.to_csv(f"{outdir}/short_var_trades.csv", float_format="%.3f")
+    # ATM implied vol is a Bloomberg field: keep it out of the published trade list
+    tr.drop(columns="iv_atm").to_csv(f"{outdir}/short_var_trades.csv", float_format="%.3f")
     return res
