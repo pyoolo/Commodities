@@ -47,7 +47,7 @@ Derivations and proofs: [`paper/geographic_arbitrage.pdf`](paper/geographic_arbi
 
 | 60 USD m capital, 750 days | Total return | Ann. vol | Sharpe | Max drawdown | Win rate |
 |---|---:|---:|---:|---:|---:|
-| Unhedged (benchmark) | 581% | 20.2% | 3.30 | −15.5% | 69% |
+| Unhedged (benchmark) | 581% | 20.2% | 3.30 | −15.4% | 69% |
 | **Hedged with futures** | **736%** | **19.3%** | **3.81** | **−10.5%** | **84%** |
 
 ![equity curve](outputs/equity_curve.png)

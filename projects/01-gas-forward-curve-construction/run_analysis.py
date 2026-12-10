@@ -13,6 +13,7 @@ floating-point digit across platforms).
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib
@@ -173,6 +174,25 @@ def main() -> None:
     fig_main(quotes, truth, fit, step, args.outdir)
     fig_prior_effect(args.outdir)
     sweep = fig_smoothing_sweep(quotes, truth, args.outdir)
+
+    # Reconstitution error against quote rounding: the error is inherited
+    # from rounding-induced inconsistency between nested quotes, not generated.
+    rows = []
+    for r in (None, 3, 2, 1):
+        q_r, _ = synthetic_quotes(round_to=r)
+        f_r = build_curve(q_r, shape_prior=shape)
+        inc = check_quote_consistency(q_r, tol=0.0)
+        rows.append({"rounding_dp": "none" if r is None else r,
+                     "max_reconstitution_error": f_r.max_abs_error,
+                     "worst_input_inconsistency": inc["difference"].abs().max() if len(inc) else 0.0})
+    rounding = pd.DataFrame(rows)
+    rounding.to_csv(args.outdir / "rounding.csv", index=False, float_format="%.3e")
+
+    summary = {"products": len(quotes), "delivery_days": len(fit.curve),
+               "rmse_smooth_fit": round(rmse(fit.curve), 4), "rmse_step_unpack": round(rmse(step), 4),
+               "rmse_ratio": round(rmse(step) / rmse(fit.curve), 2),
+               "best_smoothness_weight": float(sweep.loc[sweep.rmse_vs_truth.idxmin(), "smoothness_weight"])}
+    (args.outdir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     fit.summary().round(6).to_csv(args.outdir / "reconstitution.csv")
     sweep.to_csv(args.outdir / "smoothing_sweep.csv", index=False)

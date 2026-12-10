@@ -1,0 +1,8 @@
+{
+  "products": 17,
+  "delivery_days": 731,
+  "rmse_smooth_fit": 0.32,
+  "rmse_step_unpack": 1.5618,
+  "rmse_ratio": 4.88,
+  "best_smoothness_weight": 10.0
+}
