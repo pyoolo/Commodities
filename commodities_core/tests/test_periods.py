@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from cqr_core.periods import (
+from commodities_core.periods import (
     DeliveryPeriod,
     daily_index,
     parse_product,

@@ -42,7 +42,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from cqr_core.periods import (
+from commodities_core.periods import (
     DeliveryPeriod,
     daily_index,
     parse_product,
@@ -199,7 +199,7 @@ def build_curve(
     ----------
     quotes
         Product code to price, e.g. ``{"Jan-27": 34.10, "Q2-27": 28.55}``.
-        Codes are parsed by :func:`cqr_core.periods.parse_product`.
+        Codes are parsed by :func:`commodities_core.periods.parse_product`.
     shape_prior
         Daily seasonal shape to pull towards, in price units. Re-centred
         internally on the average quote, so only its deviations matter and its

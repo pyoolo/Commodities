@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from cqr_core.periods import parse_product
+from commodities_core.periods import parse_product
 from fwdcurve.bootstrap import build_curve, check_quote_consistency
 from fwdcurve.seasonality import seasonal_shape
 from fwdcurve.synthetic import synthetic_quotes

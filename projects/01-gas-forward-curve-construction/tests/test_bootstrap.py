@@ -139,7 +139,7 @@ class TestShapeAndSmoothness:
 
         step = pd.Series(np.nan, index=index)
         for code, price in quotes.items():
-            from cqr_core.periods import parse_product
+            from commodities_core.periods import parse_product
 
             p = parse_product(code)
             mask = (index.date >= p.start) & (index.date <= p.end)

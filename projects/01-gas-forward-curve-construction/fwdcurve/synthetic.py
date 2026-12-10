@@ -20,7 +20,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from cqr_core.periods import daily_index, parse_product, period_weight_matrix
+from commodities_core.periods import daily_index, parse_product, period_weight_matrix
 
 __all__ = ["synthetic_daily_truth", "synthetic_quotes", "granularity_ladder"]
 
