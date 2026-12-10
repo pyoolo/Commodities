@@ -1,0 +1,39 @@
+# --- OS / editors -----------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+
+# --- LaTeX build files (keep .tex, .bib and the final .pdf) -----------------
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# --- Research thesis: licensed Bloomberg data and generated outputs ---------
+Research-Thesis/commodity-vol-timing/data/raw/*
+!Research-Thesis/commodity-vol-timing/data/raw/.gitkeep
+Research-Thesis/commodity-vol-timing/results/
+Research-Thesis/commodity-vol-timing/paper/numbers.tex
+Research-Thesis/commodity-vol-timing/paper/generated/
+
+# --- Generated outputs (rebuilt by the code) --------------------------------
+Physical-and-Logistics/spatial-commodity-arbitrage/outputs/
