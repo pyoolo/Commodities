@@ -21,6 +21,8 @@ test:
 lint:
 	$(PYTHON) -m ruff check .
 
+# The repository root goes on PYTHONPATH so commodities_core resolves even
+# without the editable install.
 reproduce:
 	@set -e; for d in $(PROJECTS); do \
 		case "$$d" in \
@@ -35,7 +37,7 @@ reproduce:
 				continue; fi ;; \
 		esac; \
 		echo ">> $$d"; \
-		( cd "$$d" && $(PYTHON) run_analysis.py ); \
+		( cd "$$d" && PYTHONPATH="$(CURDIR)$${PYTHONPATH:+:$$PYTHONPATH}" $(PYTHON) run_analysis.py ); \
 	done
 
 clean:
