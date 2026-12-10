@@ -7,7 +7,7 @@ dashboard charts (plotly). All outputs are standalone HTML files.
 """
 
 from __future__ import annotations
-import numpy as np
+
 import pandas as pd
 
 from .geography import build_default_network
@@ -49,7 +49,6 @@ def arbitrage_map(arb_df: pd.DataFrame, date=None, locations=None, routes=None,
     # markers
     for l in locations:
         color = "#1f6f43" if l.role == "origin" else "#b3402a"
-        icon = "ship" if l.role == "origin" else "industry"
         folium.CircleMarker(
             location=[l.lat, l.lon], radius=7, color=color, fill=True,
             fill_opacity=0.9,

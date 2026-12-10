@@ -2,7 +2,7 @@
 
     python -m agriyield run                       # full experiment (~10 min first run, cached after)
     python -m agriyield run --quick               # small world, ~1 min, for a demo
-    python -m agriyield run --config my.yaml --out reports/my_run
+    python -m agriyield run --config my.yaml --out outputs/my_run
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def main(argv=None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="build the world, run walk-forward forecasts, backtest, write report")
     r.add_argument("--config", default=None, help="YAML config (default: configs/default.yaml)")
-    r.add_argument("--out", default="reports", help="output directory")
+    r.add_argument("--out", default="outputs", help="output directory")
     r.add_argument("--cache", default="data/cache", help="cache directory for the world and forecasts")
     r.add_argument("--quick", action="store_true", help="small world for a fast demo")
     args = ap.parse_args(argv)

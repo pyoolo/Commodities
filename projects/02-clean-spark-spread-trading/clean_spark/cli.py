@@ -11,7 +11,7 @@ from .spread import clean_spark_spread, rolling_zscore, trading_position
 
 
 def main() -> None:
-    config_path = Path(__file__).resolve().parents[2] / "config.yaml"
+    config_path = Path(__file__).resolve().parents[1] / "config.yaml"
     with config_path.open("r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 

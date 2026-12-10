@@ -103,6 +103,7 @@ Bounds instead of equalities would be the single highest-value extension — it 
 ## Reproduce
 
 ```bash
+pip install -e ".[dev]"         # from the repository root
 cd projects/01-gas-forward-curve-construction
 python run_analysis.py          # regenerates every figure and table above
 pytest tests/ -v                # 22 tests

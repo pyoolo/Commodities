@@ -15,7 +15,7 @@ from __future__ import annotations
 import calendar
 import re
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 
 import numpy as np
 import pandas as pd
@@ -67,11 +67,11 @@ class DeliveryPeriod:
     def days(self) -> pd.DatetimeIndex:
         return pd.date_range(self.start, self.end, freq="D")
 
-    def contains(self, other: "DeliveryPeriod") -> bool:
+    def contains(self, other: DeliveryPeriod) -> bool:
         """True if ``other`` is fully nested inside this period."""
         return self.start <= other.start and other.end <= self.end
 
-    def overlaps(self, other: "DeliveryPeriod") -> bool:
+    def overlaps(self, other: DeliveryPeriod) -> bool:
         return self.start <= other.end and other.start <= self.end
 
     def __repr__(self) -> str:  # pragma: no cover - cosmetic

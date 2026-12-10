@@ -89,7 +89,7 @@ def extract(path):
         "price_hist": read_table(pm, "Marketing yr"),
         "spreads": read_table(wb["Spreads"], "Spread"),
     }
-    for i, (title, g) in enumerate(grids.items(), 1):
+    for i, (_title, g) in enumerate(grids.items(), 1):
         g = g.copy()
         g.index.name = "yield_bpa"
         tables[f"grid{i}"] = g.reset_index()

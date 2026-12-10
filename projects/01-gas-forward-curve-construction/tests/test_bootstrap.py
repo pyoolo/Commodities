@@ -16,7 +16,7 @@ from fwdcurve.bootstrap import (
     second_difference_matrix,
 )
 from fwdcurve.seasonality import seasonal_shape
-from fwdcurve.synthetic import granularity_ladder, synthetic_quotes
+from fwdcurve.synthetic import synthetic_quotes
 
 # Exact quotes admit an exact fit; anything above this is a real bug.
 EXACT = 1e-10
@@ -58,7 +58,6 @@ class TestReconstitution:
     def test_redundant_nested_quotes_are_harmless(self):
         """Q1 quoted alongside Jan/Feb/Mar makes A rank-deficient by design."""
         months = {"Jan-27": 38.0, "Feb-27": 36.5, "Mar-27": 33.0}
-        index = pd.date_range("2027-01-01", "2027-03-31", freq="D")
         n = np.array([31, 28, 31], dtype=float)
         q1 = float(np.dot(n, list(months.values())) / n.sum())
 

@@ -1,196 +1,99 @@
-# 🌍 spatial-commodity-arbitrage
+# 04 — Spatial Commodity Arbitrage
 
-> A research toolkit for studying **spatial (geographic) arbitrage** in physical
-> commodity markets — buying a commodity where it is cheap and selling it where
-> it is dear, the core activity of trading houses like Bunge, Cargill and ADM.
->
-> ⚠️ **Everything here runs on synthetic data.** It is an educational laboratory,
-> not market data, and **not investment advice.**
-
-![python](https://img.shields.io/badge/python-3.10%2B-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
-![tests](https://img.shields.io/badge/tests-13%20passing-brightgreen)
-![data](https://img.shields.io/badge/data-synthetic-orange)
+**When does it pay to ship a cargo of soybeans from one port to another, and how much of a merchant's risk does a futures hedge remove?**
 
 ---
 
-## What is geographic arbitrage?
+## Why it matters
 
-The same tonne of soybeans is worth different amounts in Santos, Rotterdam and
-Qingdao. A trader can capture the difference — **but only if** the price gap
-exceeds the full cost of moving the cargo: freight, port handling, tariffs,
-financing the cargo while it is at sea, and the risk that prices move during the
-voyage.
+Buying a commodity where it is cheap and selling it where it is dear is the core business of physical trading houses. The same tonne of soybeans is worth different amounts in Santos, Rotterdam and Qingdao, but the gap is only a trade if it exceeds the full cost of moving the cargo: freight, port handling, tariffs, the financing of the cargo while it is at sea, and the risk that prices move during the voyage. A desk needs to know which lanes open often enough to plan vessels around, and how much of the P&L is the spatial spread it is paid for versus the flat-price exposure it carries by accident.
 
-The **spatial Law of One Price** says regional prices can differ only up to the
-transfer cost between them:
+## The problem
+
+The spatial Law of One Price says regional prices can differ only up to the transfer cost between them:
 
 ```
-P_dest  −  P_origin/FX   ≤   handling + freight + tariff + financing
-                         └──────────── the "no-arbitrage band" ────────────┘
+P_dest  -  P_origin / FX   <=   handling + freight + tariff + financing
 ```
 
-When the left side pokes above the right side, the **arbitrage window is open** —
-a trade signal. Acting on it pushes prices back into the band.
+When the left side exceeds the right side, the **arbitrage window is open**. The questions are how often each lane's window opens, what equilibrium flows a set of competing lanes implies, and whether a strategy that books cargoes when windows open earns the spread or mostly carries flat-price risk.
 
-![network map](assets/network_map.png)
+## The method
 
-*Green lanes = arbitrage window open (a positive margin); grey lanes = closed.
-Line width scales with the size of the margin. All values synthetic.*
+- **Data-generating process.** Each location price is a common world trend $F_t$ (random walk) plus a location intercept plus a stationary idiosyncratic spread: $P_{k,t} = F_t + a_k + u_{k,t}$. Every pair of regional prices is therefore **cointegrated**: their spread is stationary. Freight and basis mean-revert; FX is a random walk. 750 days, seed 42.
+- **Delivered cost and windows.** Freight from great-circle distance, plus handling, tariff and the financing of capital tied up in transit. The arbitrage margin is the destination price minus the delivered cost; the world trend cancels out of it.
+- **Spatial equilibrium.** With several origins and destinations competing under capacity limits, equilibrium flows solve a transportation LP (Takayama–Judge, solved with SciPy/HiGHS). Its dual variables are the equilibrium location prices.
+- **Simulator.** Books a cargo when a lane's margin exceeds 4 USD/tonne, ships it with a realistic transit lag, at most two open cargoes per lane, and marks open cargoes to market daily.
+- **Benchmark.** The same cargoes **unhedged**: the merchant carries the random-walk flat price from purchase to delivery. The strategy under test sells futures against each long cargo, which cancels $F_t$ and leaves the mean-reverting spatial spread.
 
----
+Derivations and proofs: [`paper/geographic_arbitrage.pdf`](paper/geographic_arbitrage.pdf). Glossary of the physical concepts: [`docs/CONCEPTS.md`](docs/CONCEPTS.md). A guided walkthrough: [`notebooks/walkthrough.ipynb`](notebooks/walkthrough.ipynb).
 
-## 📊 What the simulation shows
+## Results
 
-**Synthetic prices share a common world factor, so regional spreads are
-cointegrated and mean-revert** — the statistical signature of the Law of One Price:
+![network map](outputs/network_map.png)
 
-![prices and spread](assets/prices_and_spread.png)
+*Green lanes have an open window on the last date; line width scales with the margin. All values synthetic.*
 
-**The arbitrage margin per lane.** Above the dashed zero line the window is open;
-most lanes spend much of their time *below* it because moving cargo is expensive:
+**The spreads mean-revert.** The Santos–Rosario spread has an AR(1) coefficient of 0.919 (half-life 8.2 days), and the ADF statistic of −5.65 rejects a unit root at 5% (critical value −2.86):
 
-![arbitrage margins](assets/arbitrage_margins.png)
+![prices and spread](outputs/prices_and_spread.png)
 
-**How often each lane's window is actually open.** Short, cheap lanes are open
-most of the time; long or tariffed lanes only on favourable shocks:
+**Most lanes are closed most of the time**, because moving cargo is expensive. Short, cheap lanes open often: US Gulf to Rotterdam on 76% of days, US Gulf to Barcelona on 74%. Long or tariffed lanes open only on favourable shocks: Brazil to China on 2–6% of days, and Argentina on none of the four lanes.
 
-![window heatmap](assets/window_heatmap.png)
+![arbitrage margins](outputs/arbitrage_margins.png)
+![window heatmap](outputs/window_heatmap.png)
 
-**Back-test: hedging flat price with futures** removes random-walk price risk and
-leaves the mean-reverting spatial/basis spread — lower volatility, smaller
-drawdown:
+**The hedge.** Both strategies book the same 276 cargoes:
 
-![equity curve](assets/equity_curve.png)
+| 60 USD m capital, 750 days | Total return | Ann. vol | Sharpe | Max drawdown | Win rate |
+|---|---:|---:|---:|---:|---:|
+| Unhedged (benchmark) | 581% | 20.2% | 3.30 | −15.5% | 69% |
+| **Hedged with futures** | **736%** | **19.3%** | **3.81** | **−10.5%** | **84%** |
 
-> The interactive versions (folium map + plotly dashboard) and CSV panels are
-> generated into `outputs/` by `make sim` and are **not committed** to the repo
-> — run it locally and open the HTML in a browser. The static PNGs above are
-> produced by `make figures`.
+![equity curve](outputs/equity_curve.png)
 
----
+Selling futures against the cargo cuts the maximum drawdown by about a third and lifts the win rate from 69% to 84%: it strips out the flat-price risk and leaves the spatial spread the trader is paid for.
 
-## ✨ Features
+## Limitations
 
-- 🗺️ **Interactive flow maps** (folium) + static PNG maps for the README
-- 📈 **Plotly dashboard** — prices, per-lane margins, equity curve in one HTML
-- 🔥 **Window heatmap** — share of days each lane's window is open
-- 🧮 **Rigorous synthetic DGP** — cointegrated prices via a common world factor;
-  mean-reverting freight & basis; random-walk FX
-- ⚖️ **Spatial price equilibrium** — Takayama–Judge transportation LP (SciPy/HiGHS);
-  dual variables are equilibrium location prices
-- 💹 **Back-testable simulator** — books cargoes when windows open, ships them with
-  realistic transit lags, optionally **hedges flat price with futures**
-- 📄 **A rigorous paper** (`paper/`) deriving all the maths
-- ✅ **Test suite** (`pytest`)
+- **The Sharpe ratios are an artefact of an idealised world.** The simulator omits execution slippage, market impact, lumpy vessel availability, counterparty and demurrage risk, margin calls on the futures leg and the limited predictability of real basis. Restoring any of these compresses returns toward the thin margins of real physical trading. The levels are not a forecast; the hedged-versus-unhedged comparison is the result.
+- **Cointegration is assumed, not estimated.** The DGP builds every price on the same world factor, so the spatial spread is stationary by construction. Real regional prices decouple for long stretches (export bans, tariffs, crop failures), and a hedge on a single futures contract then leaves basis risk the model does not have.
+- **The futures hedge is perfect.** The futures price tracks the same world factor as the cash prices, so the hedge removes flat-price risk exactly. In practice the hedge contract (CBOT soybeans) and the cargo's cash price diverge, and the hedge has its own roll and margin costs.
+- **Freight is exogenous.** Booking cargoes does not move freight rates or destination prices; a large merchant's own flows would close the windows it trades.
+- **One commodity, a stylised network.** Four origins and four destinations, with handling costs and tariffs set by hand.
 
----
+## Next steps
 
-## 🚀 Quickstart
+Replace the synthetic world with CBOT soybean futures, Brazilian and US Gulf FOB premiums and Baltic Panamax freight, and measure how often the windows the model flags were actually tradeable.
+
+## Reproduce
 
 ```bash
-git clone https://github.com/pyoolo/spatial-commodity-arbitrage.git
-cd spatial-commodity-arbitrage
-pip install -r requirements.txt
-pip install -e .
-
-python scripts/run_simulation.py   # → interactive maps + dashboard in ./outputs/
-python scripts/make_figures.py     # → static PNG charts in ./assets/
+pip install -e ".[dev]"                  # from the repository root
+cd projects/04-spatial-commodity-arbitrage
+python run_analysis.py                   # README figures, performance.csv, window_stats.csv, summary.json
+pip install -e "../..[viz]"              # optional: folium + plotly
+python run_analysis.py --interactive     # also map, dashboard and full CSV panels in outputs/interactive/
+pytest tests/ -v
 ```
 
-Programmatic use:
-
-```python
-from geoarb import (build_default_network, SyntheticDGP, DGPConfig,
-                    ArbitrageEngine, ArbitrageSimulator, SimConfig,
-                    performance_summary)
-
-locations, routes = build_default_network()
-data = SyntheticDGP(DGPConfig(n_days=750, seed=42)).generate()
-
-arb = ArbitrageEngine(locations, routes).compute(data)
-print(ArbitrageEngine.window_stats(arb).round(2))      # which lanes pay?
-
-sim = ArbitrageSimulator(SimConfig(hedge_with_futures=True))
-out = sim.run(arb, data["futures"])
-print(performance_summary(out["equity"], out["trades"], 60_000_000))
+```
+geoarb/
+  geography.py     ports, lanes, great-circle distances, freight
+  dgp.py           synthetic data-generating process
+  arbitrage.py     delivered cost and arbitrage-window engine
+  equilibrium.py   Takayama–Judge spatial price equilibrium LP
+  simulator.py     event-driven trading simulator with futures hedge
+  metrics.py       performance and cointegration diagnostics
+  figures.py       static README figures
+  viz.py           folium map and plotly dashboard
+paper/             LaTeX source and compiled PDF of the maths
 ```
 
----
+## References
 
-## 🧱 Project structure
-
-```
-spatial-commodity-arbitrage/
-├── geoarb/                     # the package
-│   ├── geography.py            # ports, lanes, great-circle distances, freight
-│   ├── dgp.py                  # synthetic data-generating process
-│   ├── arbitrage.py            # delivered cost + arbitrage-window engine
-│   ├── equilibrium.py          # Takayama–Judge spatial price equilibrium LP
-│   ├── simulator.py            # event-driven trading simulator (+ futures hedge)
-│   ├── metrics.py              # performance + cointegration diagnostics
-│   └── viz.py                  # folium maps + plotly dashboard
-├── scripts/
-│   ├── run_simulation.py       # end-to-end demo → outputs/*.html
-│   └── make_figures.py         # static PNG charts → assets/*.png
-├── notebooks/walkthrough.ipynb # guided, runnable walkthrough
-├── paper/                      # LaTeX source + compiled PDF of the maths
-├── assets/                     # PNG charts shown in this README
-├── tests/                      # pytest suite
-└── outputs/                    # generated interactive HTML + CSVs
-```
-
----
-
-## 📐 The mathematics (one-paragraph tour)
-
-Each location price is a **common world trend** `F_t` (random walk) plus a
-location intercept plus a **stationary idiosyncratic spread**:
-`P_k,t = F_t + a_k + u_k,t`. Because every location shares the same `F_t`, any
-pair of regional prices is **cointegrated** — their *spread* is stationary and
-mean-reverts. The **delivered cost** adds freight, handling, tariff and the
-financing of capital tied up in transit; the **arbitrage margin** is destination
-price minus delivered cost. The world trend cancels out of the margin, so the
-long-run probability the window is open is approximately
-`Φ(mean_margin / sd_margin)`. With many origins and destinations competing under
-capacity limits, the equilibrium flows solve a **transportation LP** whose **dual
-variables are the equilibrium location prices** (Takayama–Judge / Samuelson).
-Finally, **selling futures against a long cargo cancels the random-walk
-flat-price risk**, leaving the mean-reverting spatial/basis spread.
-
-Full derivations and proofs: [`paper/geographic_arbitrage.pdf`](paper/geographic_arbitrage.pdf).
-
----
-
-## ⚠️ Important caveats
-
-The simulator still reports flattering Sharpe ratios (~4 with mark-to-market
-equity). **That is an artefact of an idealised world**, not a claim about
-reality. The lab deliberately omits execution slippage, market impact, lumpy
-vessel availability, counterparty & demurrage risk, margin calls on the futures
-leg, and the limited predictability of real basis. Restoring any of these
-compresses returns toward the thin, hard-won margins of the real
-physical-trading business. The point of the toolkit is **structural clarity**,
-not return forecasting.
-
-`make sim` runs the strategy both **hedged and unhedged** side by side so the
-effect of the futures hedge is visible directly: it trims drawdown and lifts the
-win rate by stripping out flat-price risk, leaving the mean-reverting spatial
-spread the trader is actually long. Equity is **marked to market** daily (open
-cargoes are revalued at the current lane margin, not frozen at cost), so the
-volatility and drawdown figures reflect in-transit risk rather than settlement
-jumps.
-
----
-
-## 📚 References
-
-1. Takayama & Judge (1971), *Spatial and Temporal Price and Allocation Models*.
-2. Samuelson (1952), *Spatial Price Equilibrium and Linear Programming*, AER.
-3. Engle & Granger (1987), *Co-integration and Error Correction*, Econometrica.
-4. Pirrong (2014), *The Economics of Commodity Trading Firms*.
-5. Working (1949), *The Theory of Price of Storage*, AER.
-
-## License
-
-MIT — see [LICENSE](LICENSE). Synthetic data only; not investment advice.
+1. Takayama, T. and Judge, G. (1971). *Spatial and Temporal Price and Allocation Models.*
+2. Samuelson, P. (1952). Spatial price equilibrium and linear programming. *American Economic Review* 42(3).
+3. Engle, R. and Granger, C. (1987). Co-integration and error correction. *Econometrica* 55(2).
+4. Pirrong, C. (2014). *The Economics of Commodity Trading Firms.*
+5. Working, H. (1949). The theory of price of storage. *American Economic Review* 39(6).

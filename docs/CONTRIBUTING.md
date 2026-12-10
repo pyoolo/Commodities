@@ -11,19 +11,24 @@ projects/NN-short-name/
 │   ├── __init__.py
 │   └── *.py
 ├── tests/
+├── data/README.md       the sources, their licence and what is (not) in git
 ├── outputs/             generated; committed so the README renders on GitHub
-└── run_analysis.py      regenerates everything in outputs/
+└── run_analysis.py      seeded; regenerates everything in outputs/
 ```
 
-Register the new project directory in `pyproject.toml` under `[tool.pytest.ini_options] pythonpath` so its package resolves during a full-suite run.
+Projects are numbered in reading order, energy first. There are no per-project `LICENSE`, `requirements.txt`, `setup.py`, `pyproject.toml` or `Makefile`: the repository has one of each at the root. Register the new project directory in the root `pyproject.toml` under `[tool.pytest.ini_options] pythonpath` (and its package under `known-first-party`) so it resolves during a full-suite run, and check that `make reproduce` runs it.
 
 **On the package name.** Two projects both containing `src/` will shadow each other the moment `pytest` collects them together, and the failure is confusing when it happens. Use something descriptive: `fwdcurve`, `storagevalue`, `sparkspread`.
+
+## Shared code
+
+Anything used by two projects (or by a project and the EDHEC thesis) moves to `commodities_core/` and gets its own tests: delivery periods, contract calendars, roll-adjusted returns, the model-free variance strike. Duplicated utilities are how these repositories rot.
 
 ## The write-up
 
 Structure, in this order:
 
-1. **The question**, stated as a question in bold at the top. If you cannot phrase it as one, the project is a utility and belongs in `cqr_core`.
+1. **The question**, stated as a question in bold at the top. If you cannot phrase it as one, the project is a utility and belongs in `commodities_core`.
 2. **Why it matters** — what downstream decision depends on the answer.
 3. **The problem**, set up precisely, with the maths where maths is clearer than prose.
 4. **The method**, including the choices that could have gone the other way and why they did not.
@@ -48,11 +53,17 @@ The suite is the argument that the model does what the write-up claims. Aim for:
 
 ## Data
 
-Synthetic only. Generators live in the project package, are seeded, and expose the ground truth they generated so tests can check recovery against it. No vendor data, no scraped screens, nothing under licence.
+One policy for every project:
+
+- **Raw data never enters git.** `projects/*/data/` is ignored except its `README.md`. Licensed data (Bloomberg and similar) stays on the author's machine and is passed to `run_analysis.py` by path or environment variable.
+- **Projects on real data commit only code and derived results**: figures, summary tables and the numbers quoted in the README, in `outputs/`. Nothing in `outputs/` may allow the raw series to be rebuilt.
+- **Every project declares its sources in `data/README.md`**: what each source is, its licence, and what (if anything) of it is in the repository. A project on licensed data also documents the export layout, so someone with access can rebuild it.
+- **Synthetic generators** live in the project package, are seeded, and expose the ground truth they generated so tests can check recovery against it.
+- **Tests never need licensed data.** They run on small synthetic datasets so CI can run them.
 
 ## Style
 
 - Comments explain the *modelling* choice. `# second differences, not first: a slope penalty would fight the seasonal trend` is useful. `# loop over products` is not.
 - Docstrings state what a function is for and what could go wrong with it, not just its signature.
-- `ruff check .` passes.
+- `ruff check .` and `make test` pass; CI runs both on every push.
 - Keep the numerics readable. If a closed form exists, use it and say so; if you reach for an iterative solver, say why the closed form did not survive.

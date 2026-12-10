@@ -156,7 +156,7 @@ def soybean_charts(t: dict, meta: dict, out: Path) -> list[tuple]:
     steps.append(("House", us.loc["ENDING STOCKS", house], "total"))
     fig, ax = plt.subplots(figsize=(9, 4))
     run = 0
-    for i, (name, v, kind) in enumerate(steps):
+    for i, (_name, v, kind) in enumerate(steps):
         if kind == "total":
             ax.bar(i, v, color=BLUE, width=0.6); run = v
             ax.text(i, v + 4, f"{v:,.0f}", ha="center", fontsize=9)

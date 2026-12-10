@@ -41,7 +41,7 @@ def national_ge(store: PITStore, as_of, year: int | None = None) -> pd.DataFrame
 class ConditionModel:
     name = "conditions"
 
-    def fit(self, store: PITStore, as_of) -> "ConditionModel":
+    def fit(self, store: PITStore, as_of) -> ConditionModel:
         nat = national_yield_history(store, as_of)
         self.years_ = nat.index.to_numpy()
         self.log_nat_ = np.log(nat.to_numpy())

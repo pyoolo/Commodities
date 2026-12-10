@@ -1,9 +1,9 @@
 """Run the whole S&D pipeline.
 
-    cd Fundamentals
-    python -m pipeline.run                 # recalc + extract + analyse + charts + report
-    python -m pipeline.run --update        # first pull fresh data into the workbooks
-    python -m pipeline.run --only oil      # one commodity
+    cd projects/05-oil-soy-sd-pipeline
+    python -m sdpipeline.run                 # recalc + extract + analyse + charts + report
+    python -m sdpipeline.run --update        # first pull fresh data into the workbooks
+    python -m sdpipeline.run --only oil      # one commodity
 """
 from __future__ import annotations
 

@@ -77,7 +77,7 @@ def run_trading(cfg: dict, wf: dict, store, test_years: list[int], cal) -> dict:
     return {"daily": daily, "metrics": metrics, "surprise_tables": tables, "momentum_positions": pos}
 
 
-def run(cfg: dict, out_dir: str | Path = "reports", cache_dir: str | Path = "data/cache",
+def run(cfg: dict, out_dir: str | Path = "outputs", cache_dir: str | Path = "data/cache",
         verbose: bool = True) -> dict:
     log = print if verbose else (lambda *a, **k: None)
     out_dir, cache_dir = Path(out_dir), Path(cache_dir)
@@ -143,7 +143,9 @@ def run(cfg: dict, out_dir: str | Path = "reports", cache_dir: str | Path = "dat
     plots.surprise_scatter(st, figs / "surprise_scatter.png")
 
     # tables + metrics ------------------------------------------------------------
-    wf["inseason"].to_csv(out_dir / "inseason_forecasts.csv", index=False)
+    # gzip with a fixed mtime: compressed bytes stay identical across re-runs
+    wf["inseason"].to_csv(out_dir / "inseason_forecasts.csv.gz", index=False,
+                          compression={"method": "gzip", "mtime": 0})
     st.to_csv(out_dir / "usda_surprise_trades.csv", index=False)
     metrics = {
         "test_years": [test_years[0], test_years[-1]],

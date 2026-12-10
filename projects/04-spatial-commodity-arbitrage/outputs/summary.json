@@ -1,0 +1,76 @@
+{
+  "seed": 42,
+  "days": 750,
+  "lanes": 16,
+  "origins": [
+    "BR_SANTOS",
+    "BR_PARANAGUA",
+    "AR_ROSARIO",
+    "US_NOLA"
+  ],
+  "destinations": [
+    "CN_QINGDAO",
+    "CN_NANTONG",
+    "NL_ROTTERDAM",
+    "ES_BARCELONA"
+  ],
+  "mean_reversion_BR_SANTOS_AR_ROSARIO": {
+    "ar1": 0.919,
+    "half_life_days": 8.2,
+    "adf_stat": -5.65,
+    "adf_crit_5pct": -2.86,
+    "reject_unit_root_5pct": true
+  },
+  "pct_days_open_by_lane": {
+    "US_NOLA->NL_ROTTERDAM": 75.6,
+    "US_NOLA->ES_BARCELONA": 73.9,
+    "US_NOLA->CN_QINGDAO": 37.2,
+    "US_NOLA->CN_NANTONG": 25.2,
+    "BR_SANTOS->ES_BARCELONA": 20.7,
+    "BR_SANTOS->NL_ROTTERDAM": 20.3,
+    "BR_PARANAGUA->NL_ROTTERDAM": 17.1,
+    "BR_PARANAGUA->ES_BARCELONA": 15.9,
+    "BR_PARANAGUA->CN_QINGDAO": 6.1,
+    "BR_SANTOS->CN_QINGDAO": 3.6,
+    "BR_PARANAGUA->CN_NANTONG": 2.0,
+    "BR_SANTOS->CN_NANTONG": 1.9,
+    "AR_ROSARIO->CN_NANTONG": 0.0,
+    "AR_ROSARIO->CN_QINGDAO": 0.0,
+    "AR_ROSARIO->ES_BARCELONA": 0.0,
+    "AR_ROSARIO->NL_ROTTERDAM": 0.0
+  },
+  "equilibrium": {
+    "date": "2024-11-15",
+    "total_margin": 7390.8
+  },
+  "performance": {
+    "hedged": {
+      "total_return_pct": 736.26,
+      "cagr_pct": 104.13,
+      "ann_vol_pct": 19.26,
+      "sharpe": 3.81,
+      "max_drawdown_pct": -10.51,
+      "n_trades": 276.0,
+      "win_rate_pct": 84.06,
+      "avg_win_usd": 1987063.18,
+      "avg_loss_usd": -437379.02,
+      "profit_factor": 23.95,
+      "total_trade_pnl_usd": 441753980.2,
+      "final_equity_usd": 501753980.2
+    },
+    "unhedged": {
+      "total_return_pct": 580.97,
+      "cagr_pct": 90.52,
+      "ann_vol_pct": 20.18,
+      "sharpe": 3.3,
+      "max_drawdown_pct": -15.45,
+      "n_trades": 276.0,
+      "win_rate_pct": 69.2,
+      "avg_win_usd": 2222573.61,
+      "avg_loss_usd": -893316.34,
+      "profit_factor": 5.59,
+      "total_trade_pnl_usd": 348579670.71,
+      "final_equity_usd": 408579670.71
+    }
+  }
+}

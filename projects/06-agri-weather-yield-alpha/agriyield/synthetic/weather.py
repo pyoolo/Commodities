@@ -38,7 +38,7 @@ class WeatherArrays:
     tmin: np.ndarray
     prcp: np.ndarray   # mm/day
 
-    def slice_days(self, start: int, end: int) -> "WeatherArrays":
+    def slice_days(self, start: int, end: int) -> WeatherArrays:
         return WeatherArrays(self.tmax[..., start:end], self.tmin[..., start:end], self.prcp[..., start:end])
 
 

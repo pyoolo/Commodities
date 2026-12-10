@@ -12,9 +12,9 @@ SYNTHETIC. Nothing here is investment advice or real market data.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Literal
 import math
+from dataclasses import dataclass
+from typing import Literal
 
 Role = Literal["origin", "destination"]
 
@@ -111,7 +111,6 @@ def build_default_network() -> tuple[list[Location], list[Route]]:
     1000 nm rate plus a fixed port-call component).
     """
     locations = _DEFAULT_ORIGINS + _DEFAULT_DESTINATIONS
-    by_code = {loc.code: loc for loc in locations}
 
     routes: list[Route] = []
     rate_per_1000nm = 8.5   # USD/tonne per 1000 nm (synthetic Panamax-ish)

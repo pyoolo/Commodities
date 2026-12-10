@@ -1,36 +1,23 @@
-#!/usr/bin/env python3
-"""
-make_figures.py
-===============
+"""Static PNG figures for the README (matplotlib).
 
-Generate STATIC PNG charts (matplotlib) for the README and docs.
-
-GitHub's markdown preview does NOT render the interactive folium/plotly HTML,
-so we render publication-style PNGs here and embed those in the README. The
-interactive HTML versions are still produced by scripts/run_simulation.py.
-
-Outputs land in ./assets/  (committed to the repo so the README shows them).
+GitHub does not render the interactive folium/plotly HTML, so the README
+embeds these PNGs; ``run_analysis.py`` writes them to ``outputs/``. The
+interactive versions are produced by ``run_analysis.py --interactive``.
 """
 
 import os
-import sys
-import numpy as np
-import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
+import pandas as pd
 from matplotlib import gridspec
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from geoarb import (build_default_network, SyntheticDGP, DGPConfig,
-                    ArbitrageEngine, SpatialEquilibrium,
-                    ArbitrageSimulator, SimConfig, performance_summary)
+from geoarb import (
+    ArbitrageEngine,
+    ArbitrageSimulator,
+    SimConfig,
+    performance_summary,
+)
 from geoarb.metrics import mean_reversion_check
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.path.join(ROOT, "assets")
-os.makedirs(ASSETS, exist_ok=True)
 
 # ---- house style -----------------------------------------------------------
 plt.rcParams.update({
@@ -51,17 +38,7 @@ BLUE = "#2c6fbb"
 GREY = "#9aa0a6"
 
 
-def build():
-    locations, routes = build_default_network()
-    origins = [l.code for l in locations if l.role == "origin"]
-    dests = [l.code for l in locations if l.role == "destination"]
-    data = SyntheticDGP(DGPConfig(n_days=750, seed=42), locations, routes).generate()
-    arb = ArbitrageEngine(locations, routes, financing_rate=0.06).compute(data)
-    return locations, routes, origins, dests, data, arb
-
-
-# ---------------------------------------------------------------------------
-def fig_network_map(locations, routes, arb, data):
+def fig_network_map(locations, routes, arb, data, outdir):
     """A clean schematic 'map' of the trade network on a lon/lat canvas,
     lanes coloured by whether the window is open on the last date."""
     by_code = {l.code: l for l in locations}
@@ -103,12 +80,12 @@ def fig_network_map(locations, routes, arb, data):
     ]
     ax.legend(handles=handles, loc="lower left", fontsize=8, framealpha=0.9)
     fig.tight_layout()
-    p = os.path.join(ASSETS, "network_map.png")
+    p = os.path.join(outdir, "network_map.png")
     fig.savefig(p, bbox_inches="tight"); plt.close(fig)
     return p
 
 
-def fig_prices_and_spread(data):
+def fig_prices_and_spread(data, outdir):
     prices = data["prices"]
     fig = plt.figure(figsize=(11, 6))
     gs = gridspec.GridSpec(2, 1, height_ratios=[2, 1], hspace=0.32)
@@ -130,12 +107,12 @@ def fig_prices_and_spread(data):
                   f"(AR(1)={cc['ar1_coef']:.2f}, half-life={cc['half_life_days']:.1f}d)")
     ax2.set_ylabel("USD/tonne"); ax2.legend(fontsize=8, loc="upper right")
 
-    p = os.path.join(ASSETS, "prices_and_spread.png")
+    p = os.path.join(outdir, "prices_and_spread.png")
     fig.savefig(p, bbox_inches="tight"); plt.close(fig)
     return p
 
 
-def fig_margins(arb):
+def fig_margins(arb, outdir):
     fig, ax = plt.subplots(figsize=(11, 4.5))
     stats = ArbitrageEngine.window_stats(arb)
     top_lanes = stats.head(4).index.tolist()
@@ -146,12 +123,12 @@ def fig_margins(arb):
     ax.set_title("Arbitrage margin by lane (USD/tonne) — above 0 = window open")
     ax.set_ylabel("USD/tonne")
     ax.legend(fontsize=8, ncol=2, loc="upper left")
-    p = os.path.join(ASSETS, "arbitrage_margins.png")
+    p = os.path.join(outdir, "arbitrage_margins.png")
     fig.savefig(p, bbox_inches="tight"); plt.close(fig)
     return p
 
 
-def fig_heatmap(arb):
+def fig_heatmap(arb, outdir):
     stats = (arb.groupby(["origin", "destination"])["window_open"]
              .mean().mul(100).reset_index(name="pct_open"))
     pivot = stats.pivot(index="origin", columns="destination", values="pct_open")
@@ -169,12 +146,12 @@ def fig_heatmap(arb):
                     fontweight="bold")
     ax.set_title("Share of days the arbitrage window is open (%)")
     fig.colorbar(im, ax=ax, label="% days open")
-    p = os.path.join(ASSETS, "window_heatmap.png")
+    p = os.path.join(outdir, "window_heatmap.png")
     fig.savefig(p, bbox_inches="tight"); plt.close(fig)
     return p
 
 
-def fig_equity(arb, data):
+def fig_equity(arb, data, outdir):
     fig, ax = plt.subplots(figsize=(11, 4.5))
     summary = {}
     for hedge, color in [(False, RED), (True, GREEN)]:
@@ -190,22 +167,6 @@ def fig_equity(arb, data):
     ax.set_title("Strategy equity curve — hedged vs unhedged (USD millions, synthetic)")
     ax.set_ylabel("equity (USD mm)")
     ax.legend(fontsize=9, loc="upper left")
-    p = os.path.join(ASSETS, "equity_curve.png")
+    p = os.path.join(outdir, "equity_curve.png")
     fig.savefig(p, bbox_inches="tight"); plt.close(fig)
     return p, summary
-
-
-def main():
-    locations, routes, origins, dests, data, arb = build()
-    print("Generating figures ...")
-    print(" ", fig_network_map(locations, routes, arb, data))
-    print(" ", fig_prices_and_spread(data))
-    print(" ", fig_margins(arb))
-    print(" ", fig_heatmap(arb))
-    p, summary = fig_equity(arb, data)
-    print(" ", p)
-    print("\nDone. PNGs written to assets/")
-
-
-if __name__ == "__main__":
-    main()

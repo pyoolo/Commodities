@@ -144,7 +144,7 @@ class SyntheticWorld:
         return hashlib.sha1(json.dumps(relevant, sort_keys=True).encode()).hexdigest()[:12]
 
     @classmethod
-    def load_or_build(cls, cfg: dict, cache_dir: str | Path | None = None, verbose: bool = True) -> "SyntheticWorld":
+    def load_or_build(cls, cfg: dict, cache_dir: str | Path | None = None, verbose: bool = True) -> SyntheticWorld:
         if cache_dir is None:
             return cls.build(cfg, verbose=verbose)
         path = Path(cache_dir) / f"world_{cls.cache_key(cfg)}.pkl"
@@ -159,7 +159,7 @@ class SyntheticWorld:
 
     # ------------------------------------------------------------------ build
     @classmethod
-    def build(cls, cfg: dict, verbose: bool = True, with_market: bool = True) -> "SyntheticWorld":
+    def build(cls, cfg: dict, verbose: bool = True, with_market: bool = True) -> SyntheticWorld:
         log = print if verbose else (lambda *a, **k: None)
         seed = cfg["seed"]
         wc = cfg["world"]

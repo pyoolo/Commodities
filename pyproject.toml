@@ -1,33 +1,75 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "commodities-quant-research"
-version = "0.1.0"
-description = "Quantitative research projects in gas, power and LNG"
+name = "commodities-research"
+version = "0.2.0"
+description = "Quantitative research projects in commodities: gas, power, oil and agriculture"
+readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Paolo Mastrogiacomo" }]
+# numpy<2 and pandas<3: the committed outputs were generated with
+# numpy 1.26 / pandas 2.2, and newer majors change defaults the code relies on.
 dependencies = [
-    "numpy>=1.24",
-    "pandas>=2.0",
+    "numpy>=1.24,<2",
+    "pandas>=2.0,<3",
     "scipy>=1.10",
     "matplotlib>=3.7",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.4",
+    "openpyxl>=3.1",
+    "pyyaml>=6.0",
+    "jinja2>=3.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4", "ruff>=0.4"]
+dev = ["pytest>=7.4", "ruff>=0.5"]
+# interactive maps and dashboard of project 04
+viz = ["folium>=0.15", "plotly>=5.18"]
+# live data updates of project 05 (EIA API, Yahoo Finance)
+update = ["requests>=2.31", "yfinance>=0.2.40"]
+
+[tool.setuptools]
+# Only the shared package is installed; each project's package is put on the
+# path by pytest (below) or by running its run_analysis.py from its folder.
+packages = ["commodities_core"]
 
 [tool.pytest.ini_options]
-# Each project ships a uniquely named package (never "src"), so they can all
-# be on the path at once without shadowing one another. Add one entry per
-# project directory here when a new project lands.
+# Every project ships a uniquely named package (never "src"), so they can
+# all be on the path at once without shadowing one another. Add one entry
+# per project directory when a new project lands.
 pythonpath = [
     ".",
     "projects/01-gas-forward-curve-construction",
+    "projects/02-clean-spark-spread-trading",
+    "projects/03-henry-hub-vol-playbook",
+    "projects/04-spatial-commodity-arbitrage",
+    "projects/05-oil-soy-sd-pipeline",
+    "projects/06-agri-weather-yield-alpha",
 ]
-testpaths = ["cqr_core/tests", "projects"]
-addopts = "-q --strict-markers"
+testpaths = ["commodities_core/tests", "projects"]
+# importlib mode: several projects have a tests/ folder, and the default
+# import mode would make them collide as one "tests" package.
+addopts = "-q --strict-markers --import-mode=importlib"
+filterwarnings = [
+    "ignore::DeprecationWarning:matplotlib.*",
+    "ignore::DeprecationWarning:pyparsing.*",
+]
 
 [tool.ruff]
-line-length = 88
+line-length = 100
 target-version = "py310"
+extend-exclude = [".venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
-ignore = ["E501"]
+# Style choices inherited from the projects, not defects: long lines,
+# short statements joined with ";", single-letter names such as l,
+# zip() without strict=, and named lambdas used as tiny local helpers.
+ignore = ["E501", "E702", "E741", "B905", "E731"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["commodities_core", "fwdcurve", "clean_spark", "hhvol", "geoarb",
+                     "sdpipeline", "agriyield"]

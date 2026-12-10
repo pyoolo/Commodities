@@ -38,7 +38,7 @@ class TrendFE:
         t = (df["year"].to_numpy() - TREND_ORIGIN)[:, None] / 10.0
         return np.hstack([county, state * t])
 
-    def fit(self, df: pd.DataFrame) -> "TrendFE":
+    def fit(self, df: pd.DataFrame) -> TrendFE:
         self.counties_ = np.sort(df["county_id"].unique())
         self.states_ = np.sort(df["state"].unique())
         X = self._design(df)
@@ -92,7 +92,7 @@ class GBMWeather:
         self.params = params
         self.base = TrendFE()
 
-    def fit(self, df: pd.DataFrame) -> "GBMWeather":
+    def fit(self, df: pd.DataFrame) -> GBMWeather:
         self.base.fit(df)
         resid = df["log_yield"] - self.base.predict(df)
         self.gbm_ = HistGradientBoostingRegressor(random_state=0, **self.params)

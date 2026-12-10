@@ -17,7 +17,7 @@ import pandas as pd
 import statsmodels.api as sm
 
 from . import style as S
-from .vrp import monthly_trades, H
+from .vrp import H, monthly_trades
 
 
 def seasonal_anomaly(s: pd.Series) -> pd.Series:

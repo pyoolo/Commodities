@@ -13,7 +13,7 @@ runnable by anyone in minutes. More importantly, a synthetic world has a
 The third test is the one that protects against self-deception. A strategy that
 "works" on the null market has a bug or a leak.
 
-## 2. The world (`src/agriyield/synthetic/`)
+## 2. The world (`agriyield/synthetic/`)
 
 **Geography.** 5 states x 40 counties on a Corn-Belt-like domain (37-45.5° N),
 each with soil available water capacity and soybean acreage.

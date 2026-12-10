@@ -1,0 +1,13 @@
+,hedged,unhedged
+total_return_pct,736.2566,580.9661
+cagr_pct,104.1297,90.5154
+ann_vol_pct,19.2617,20.1831
+sharpe,3.8099,3.3014
+max_drawdown_pct,-10.5113,-15.4465
+n_trades,276.0000,276.0000
+win_rate_pct,84.0580,69.2029
+avg_win_usd,1987063.1776,2222573.6109
+avg_loss_usd,-437379.0230,-893316.3409
+profit_factor,23.9546,5.5907
+total_trade_pnl_usd,441753980.2028,348579670.7110
+final_equity_usd,501753980.2028,408579670.7110

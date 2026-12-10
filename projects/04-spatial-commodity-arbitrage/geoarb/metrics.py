@@ -6,6 +6,7 @@ Performance and risk metrics for the arbitrage simulator output.
 """
 
 from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 

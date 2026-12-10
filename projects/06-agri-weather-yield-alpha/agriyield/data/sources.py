@@ -63,7 +63,7 @@ REANALYSIS_LAG = pd.Timedelta(days=92)   # ERA5 final ~ 2-3 months after real ti
 
 @dataclass
 class SyntheticWeatherSource(WeatherSource):
-    world: "object"   # SyntheticWorld; typed loosely to avoid a circular import
+    world: object   # SyntheticWorld; typed loosely to avoid a circular import
 
     def __post_init__(self):
         self.members = self.world.cfg["forecast"]["members"]

@@ -9,6 +9,7 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -28,12 +29,19 @@ venv/
 *.synctex.gz
 *.toc
 
-# --- Research thesis: licensed Bloomberg data and generated outputs ---------
-Research-Thesis/commodity-vol-timing/data/raw/*
-!Research-Thesis/commodity-vol-timing/data/raw/.gitkeep
-Research-Thesis/commodity-vol-timing/results/
-Research-Thesis/commodity-vol-timing/paper/numbers.tex
-Research-Thesis/commodity-vol-timing/paper/generated/
+# --- Data policy: raw data never enters git ---------------------------------
+# Each project documents its sources in data/README.md. Licensed data
+# (Bloomberg) is kept locally; only code and derived results are committed.
+projects/*/data/*
+!projects/*/data/README.md
+*.parquet
+*.pkl
+# Bloomberg exports wherever they land
+BBG_*.xlsx
 
-# --- Generated outputs (rebuilt by the code) --------------------------------
-Physical-and-Logistics/spatial-commodity-arbitrage/outputs/
+# --- Generated, not committed -----------------------------------------------
+projects/04-spatial-commodity-arbitrage/outputs/interactive/
+projects/05-oil-soy-sd-pipeline/outputs/report.html
+projects/05-oil-soy-sd-pipeline/outputs/index.html
+projects/05-oil-soy-sd-pipeline/outputs/archive/
+projects/06-agri-weather-yield-alpha/outputs/quick/

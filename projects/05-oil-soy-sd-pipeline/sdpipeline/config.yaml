@@ -1,13 +1,13 @@
 # S&D pipeline configuration
-# Paths are relative to the Fundamentals/ folder.
+# Paths are relative to the project folder (projects/05-oil-soy-sd-pipeline).
 #
 # To add a new commodity:
 #   1. put the workbook under energy/, metals/ or agriculture/ with a STABLE file name
 #      (no dates in the name: git keeps the history, the pipeline compares versions)
-#   2. write an extractor in pipeline/extractors/<name>.py (copy oil.py as a template)
+#   2. write an extractor in sdpipeline/extractors/<name>.py (copy oil.py as a template)
 #   3. add an entry below
 
-output_dir: output
+output_dir: outputs
 build_dir: build          # recalculated copies (git-ignored)
 
 commodities:
@@ -25,7 +25,7 @@ commodities:
     revision_threshold: 0.5
 
 # ---------------------------------------------------------------------------
-# Automatic data updates (python -m pipeline.run --update)
+# Automatic data updates (python -m sdpipeline.run --update)
 # Each updater only writes into INPUT cells (blue cells), never formulas.
 # A value moving more than max_change_pct vs the current cell is NOT written
 # (it usually means a wrong series mapping) and is reported as a warning.

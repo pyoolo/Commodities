@@ -1,131 +1,80 @@
 # 02 — Clean Spark Spread Trading
 
-A compact quantitative research project on European power generation margins and systematic trading signals.
+**Can power, gas and carbon prices be turned into a clean-spark-spread signal that survives realistic trading costs?**
 
-## Research question
+---
 
-Can information embedded in power, gas and carbon prices be transformed into a robust clean-spark-spread signal, and does that signal retain value after realistic trading frictions?
+## Why it matters
 
-## Why this project matters
+A gas-fired plant earns its margin when power trades above the cost of the fuel and the carbon needed to produce one MWh. That margin, the clean spark spread (CSS), is what a plant owner hedges, what a utility trading desk manages, and what decides which units run. If the spread mean-reverts around a level set by the merit order, deviations from that level are a trading signal; whether the signal is worth anything depends on how much of it is left after paying the bid-ask on three legs.
 
-A gas-fired power plant earns a gross generation margin when the electricity price exceeds the fuel and carbon cost required to produce one MWh of power. The clean spark spread (CSS) is a simple way to represent this economics.
+## The problem
 
-For power price `P`, gas price `G`, EUA price `C`, plant efficiency `eta`, and emissions intensity `e`:
+For power price $P$ (EUR/MWh), gas price $G$ (EUR/MWh thermal), EUA price $C$ (EUR/tCO2), plant efficiency $\eta$ and emissions intensity $e$ (tCO2 per MWh of power):
 
-```text
-CSS = P - G / eta - C * e
-```
+$$\text{CSS} = P - \frac{G}{\eta} - C \cdot e$$
 
-The project turns this market relationship into a reproducible research pipeline:
+The question is whether a simple rule on the CSS, traded with a one-day lag and charged a cost per unit of turnover, beats being passively long the spread, and how large the cost can be before the edge is gone.
 
-```text
-market data -> clean spark spread -> signal -> position -> P&L -> risk
-```
-
-## Project structure
+## The method
 
 ```text
-02-clean-spark-spread-trading/
-├── config.yaml
-├── data/
-├── figures/
-├── notebooks/
-│   └── 01_clean_spark_research.ipynb
-├── src/
-│   └── clean_spark/
-│       ├── __init__.py
-│       ├── analytics.py
-│       ├── backtest.py
-│       ├── cli.py
-│       ├── data.py
-│       └── spread.py
-├── tests/
-│   ├── test_backtest.py
-│   └── test_spread.py
-└── README.md
+market data -> clean spark spread -> z-score -> position -> lagged P&L -> costs -> metrics
 ```
 
-## What is implemented
+- **Spread.** $\eta = 0.50$ and $e = 0.36$ tCO2/MWh, a typical CCGT (`config.yaml`).
+- **Signal.** Rolling 30-day z-score of the CSS, using only data up to $t$. Contrarian: short when $z > 1$, long when $z < -1$, flat otherwise. Mean reversion is the hypothesis being tested, not an assumption about the answer.
+- **Execution.** The position decided at $t$ earns the CSS change from $t$ to $t+1$, so the same-day move never creates P&L. Each unit of turnover pays a fixed cost, 0.05 EUR/MWh in the main run.
+- **Benchmark.** Long one unit of CSS throughout: what a plant owner earns from the spread's moves without trading it.
+- **Cost sweep.** The same signal under costs from 0 to 4 EUR/MWh per unit, and the break-even cost at which total P&L reaches zero.
 
-- clean spark spread calculation;
-- configurable efficiency and emissions intensity;
-- rolling z-score trading signal;
-- long / flat / short position generation;
-- transaction-cost-aware backtest;
-- P&L, Sharpe, max drawdown, hit rate and turnover;
-- synthetic demo dataset so the project runs without proprietary data;
-- unit tests for the economic formula and backtest mechanics.
+**Data.** A seeded synthetic market of 500 days (`clean_spark/data.py`): gas and carbon follow random walks, and power is built as gas and carbon costs plus a level, an annual seasonal term and daily noise. No real prices are used.
 
-## Quick start
+## Results
 
-From this project directory:
+![Spread and signal](outputs/css_signal.png)
+
+| Strategy, 0.05 EUR/MWh per unit traded | Total P&L (EUR/MWh) | Sharpe | Max drawdown | Hit rate | Turnover |
+|---|---:|---:|---:|---:|---:|
+| Long CSS (benchmark) | −10.5 | −0.05 | −43.3 | 50% | 1 |
+| **Z-score signal** | **1,195.7** | **7.92** | **−10.8** | **89%** | 239 |
+
+![Cumulative P&L](outputs/cumulative_pnl.png)
+
+The signal is in the market 34% of the time. Its break-even cost is **5.05 EUR/MWh per unit of turnover**, about a hundred times the cost assumed in the main run:
+
+![Cost sweep](outputs/cost_sweep.png)
+
+**How to read this.** The pipeline does what it should: the signal is lagged, costs are charged on every change in position, and the benchmark earns nothing because the synthetic CSS has no drift. But the Sharpe ratio of 7.9 says more about the synthetic data than about the strategy (see Limitations). The useful output is the machinery and the cost sweep, not the level of the Sharpe.
+
+## Limitations
+
+- **The synthetic spread is mean-reverting by construction.** Power is generated as fuel and carbon cost plus a constant, a seasonal term and independent daily noise, so the CSS is white noise around a slowly moving mean. A contrarian z-score is the right rule for that process, and the Sharpe of 7.9 is the result. Real spreads have persistent regimes (outages, wind droughts, scarcity pricing) that a 30-day contrarian rule would fight.
+- **The cost is an assumption, not a calibration.** 0.05 EUR/MWh per unit is not estimated from observed bid-ask spreads on power, TTF and EUA. The break-even of 5.05 is the number to compare against a real three-leg execution cost.
+- **Spot-style daily changes are not tradeable forwards.** The backtest trades daily changes of a single spread series. A real desk would trade month-ahead or quarter-ahead power, gas and carbon, with different liquidity and with the roll that implies.
+- **One plant, fixed efficiency.** Heat rates and emissions factors differ by unit and with load; the spread that matters for a given plant is not the one for a 50%-efficient reference CCGT.
+- **No position sizing or risk limits.** Positions are ±1 unit regardless of volatility.
+
+## Next steps
+
+Replace the synthetic market with day-ahead DE/LU power, TTF front-month and EUA December futures, and re-run the cost sweep. That single change decides whether the project has a result.
+
+## Reproduce
 
 ```bash
-python -m pip install pandas numpy pyyaml pytest
-export PYTHONPATH=src
-python -m clean_spark.cli
-pytest -q
+pip install -e ".[dev]"            # from the repository root
+cd projects/02-clean-spark-spread-trading
+python run_analysis.py             # figures, performance.csv, cost_sweep.csv, summary.json -> outputs/
+python -m clean_spark.cli          # prints the main-run metrics only
+pytest tests/ -v
 ```
 
-The CLI runs a synthetic end-to-end example and prints the final performance metrics.
-
-## Suggested real data mapping
-
-The same pipeline can later be connected to real European energy data:
-
-| Variable | Example market series |
-|---|---|
-| Power | DE/LU day-ahead or forward power price |
-| Gas | TTF day-ahead / front-month / forward |
-| Carbon | EUA futures |
-| Fundamentals | load, wind, solar, outages, temperature |
-
-The research code deliberately keeps the data adapter separate from the pricing and backtesting logic so public or proprietary feeds can be swapped in later.
-
-## Signal definition
-
-The baseline signal uses the rolling z-score of CSS:
-
-```text
-z_t = (CSS_t - rolling_mean_t) / rolling_std_t
 ```
-
-Contrarian baseline:
-
-- `z > entry_z` -> short CSS;
-- `z < -entry_z` -> long CSS;
-- otherwise -> flat.
-
-This is intentionally simple. A later iteration can compare mean reversion against momentum, percentile thresholds, regime filters and fundamental residual models.
-
-## Research extensions
-
-1. Replace synthetic data with TTF, EUA and European power prices.
-2. Add load, wind, solar and temperature features.
-3. Compare spot CSS with forward CSS across maturities.
-4. Add plant-specific heat rates and emissions factors.
-5. Add regime detection for scarcity / negative-price periods.
-6. Attribute P&L to power, gas and carbon legs.
-7. Move generic risk and backtesting components into `cqr_core`.
-
-## Portfolio narrative
-
-This project is designed as the second building block after a gas forward-curve project:
-
-```text
-01 Gas Forward Curve Construction
-             |
-             v
-02 Clean Spark Spread Trading
-             |
-             v
-03 Power Fundamentals Model
-             |
-             v
-04 Battery Arbitrage
-             |
-             v
-05 Cross-Border Power Spreads
+clean_spark/
+  data.py        seeded synthetic power, gas and EUA prices
+  spread.py      clean spark spread, rolling z-score, positions
+  backtest.py    lagged-position backtest with costs
+  analytics.py   P&L, Sharpe, drawdown, hit rate, turnover
+  cli.py         one-line demo of the main run
+config.yaml      plant, signal, cost and synthetic-data parameters
 ```
-
-The goal is not only to forecast prices, but to connect market economics to an executable and measurable trading decision.

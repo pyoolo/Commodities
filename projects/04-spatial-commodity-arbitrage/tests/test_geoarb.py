@@ -1,19 +1,22 @@
 """
 Tests for the geoarb package. Run with:  pytest -q
 """
-import os
-import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from geoarb import (build_default_network, SyntheticDGP, DGPConfig,
-                    ArbitrageEngine, SpatialEquilibrium, ArbitrageSimulator,
-                    SimConfig, performance_summary)
-from geoarb.geography import haversine_nm
+from geoarb import (
+    ArbitrageEngine,
+    ArbitrageSimulator,
+    DGPConfig,
+    SimConfig,
+    SpatialEquilibrium,
+    SyntheticDGP,
+    build_default_network,
+    performance_summary,
+)
 from geoarb.arbitrage import delivered_cost, transit_days
-from geoarb.metrics import mean_reversion_check, adf_pvalue
+from geoarb.geography import haversine_nm
+from geoarb.metrics import adf_pvalue, mean_reversion_check
 
 
 def test_network_shape():

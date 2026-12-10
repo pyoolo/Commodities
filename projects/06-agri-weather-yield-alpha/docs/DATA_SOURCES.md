@@ -6,7 +6,7 @@ the backtest only ever sees a record once its `knowledge_time` has passed.
 When wiring real data, archive every vintage as it is published. Re-downloading
 history later gives revised data and silently breaks point-in-time integrity.
 
-Adapters to implement live in `src/agriyield/data/sources.py` (`NassCountyYields`,
+Adapters to implement live in `agriyield/data/sources.py` (`NassCountyYields`,
 `NassCropProgress`, `UsdaCropProduction`, `CmeSoybeanFutures`, `Era5LandWeather`, ...).
 Nothing downstream changes when they are swapped in.
 

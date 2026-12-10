@@ -1,0 +1,29 @@
+{
+  "sample": {
+    "start": "2024-01-01",
+    "end": "2025-05-14",
+    "days": 500,
+    "seed": 42
+  },
+  "css_mean": 26.34,
+  "css_std": 7.61,
+  "cost_per_unit": 0.05,
+  "performance": {
+    "Long CSS (benchmark)": {
+      "total_pnl": -10.4611,
+      "annualized_sharpe": -0.0451,
+      "max_drawdown": -43.3383,
+      "hit_rate": 0.4957,
+      "turnover": 1.0
+    },
+    "Z-score signal": {
+      "total_pnl": 1195.659,
+      "annualized_sharpe": 7.9178,
+      "max_drawdown": -10.8136,
+      "hit_rate": 0.8854,
+      "turnover": 239.0
+    }
+  },
+  "breakeven_cost_per_unit": 5.05,
+  "days_in_market_share": 0.335
+}

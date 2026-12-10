@@ -32,6 +32,7 @@ is positive" rule shows why capacity/competition closes most windows.
 from __future__ import annotations
 
 from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import linprog

@@ -20,21 +20,21 @@ Author: pyoolo
 License: MIT
 """
 
-from .geography import Location, Route, build_default_network
-from .dgp import SyntheticDGP, DGPConfig
 from .arbitrage import (
-    delivered_cost,
-    arbitrage_signal,
     ArbitrageEngine,
+    arbitrage_signal,
+    delivered_cost,
 )
+from .dgp import DGPConfig, SyntheticDGP
 from .equilibrium import SpatialEquilibrium
-from .simulator import ArbitrageSimulator, SimConfig
+from .geography import Location, Route, build_default_network
 from .metrics import (
-    performance_summary,
-    mean_reversion_check,
-    cointegration_check,
     adf_pvalue,
+    cointegration_check,
+    mean_reversion_check,
+    performance_summary,
 )
+from .simulator import ArbitrageSimulator, SimConfig
 
 __version__ = "0.2.0"
 

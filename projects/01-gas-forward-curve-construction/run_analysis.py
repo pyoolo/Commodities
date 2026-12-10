@@ -6,7 +6,8 @@ Usage
     python run_analysis.py [--outdir outputs]
 
 Writes PNG figures and CSV result tables. Deterministic: the synthetic data
-generator is seeded, so re-running reproduces byte-identical numbers.
+generator is seeded, so re-running reproduces the same numbers (up to the last
+floating-point digit across platforms).
 """
 
 from __future__ import annotations

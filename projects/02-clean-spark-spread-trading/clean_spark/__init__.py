@@ -1,8 +1,8 @@
 """Clean spark spread research toolkit."""
 
-from .spread import clean_spark_spread, rolling_zscore, trading_position
-from .backtest import run_backtest
 from .analytics import performance_summary
+from .backtest import run_backtest
+from .spread import clean_spark_spread, rolling_zscore, trading_position
 
 __all__ = [
     "clean_spark_spread",

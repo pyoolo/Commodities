@@ -66,7 +66,7 @@ def _commit() -> str:
 
 def render(results: list[dict], out: Path, warnings: list[str]) -> dict[str, Path]:
     now = datetime.now(timezone.utc)
-    env = Environment(loader=FileSystemLoader(ROOT / "pipeline" / "templates"), autoescape=True)
+    env = Environment(loader=FileSystemLoader(ROOT / "sdpipeline" / "templates"), autoescape=True)
     tpl = env.get_template("report.html.j2")
 
     def ctx(embed: bool):

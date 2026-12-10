@@ -1,221 +1,59 @@
-# 🛢️ Commodities
+# Commodities Quantitative Research
 
-> A personal research repository on commodity markets — energy, metals, agriculture and softs. Theory, data, code and quantitative research in one place.
+Quantitative research on energy and agricultural commodities by Paolo Mastrogiacomo (EDHEC Business School, Financial Engineering): forward-curve construction, spread trading, volatility, physical arbitrage and fundamentals, each project a question answered with tested code and reproducible outputs.
 
-The goal is to build a structured knowledge base that goes from market fundamentals to systematic trading and hedging models.
+## Projects
 
----
+| # | Project | Question | Key result | |
+|---|---|---|---|---|
+| 01 | [Gas forward curve construction](projects/01-gas-forward-curve-construction) | How do you turn monthly, quarterly and Cal quotes into a daily curve that reprices every one of them exactly? | Max-smoothness fit with a seasonal prior: RMSE 0.32 vs 1.56 EUR/MWh for the naive step curve (4.9× lower), every quote repriced to 1.4e-14 on exact inputs. Synthetic data. | <img src="projects/01-gas-forward-curve-construction/outputs/curve_vs_baseline.png" width="220"> |
+| 02 | [Clean spark spread trading](projects/02-clean-spark-spread-trading) | Can power, gas and carbon prices be turned into a clean-spark-spread signal that survives realistic trading costs? | Pipeline in place; on a synthetic spread that mean-reverts by construction the z-score signal breaks even at 5.05 EUR/MWh per unit traded. Real data is the next step. | <img src="projects/02-clean-spark-spread-trading/outputs/cost_sweep.png" width="220"> |
+| 03 | [Henry Hub volatility playbook](projects/03-henry-hub-vol-playbook) | Do the Thursday EIA report, the seasonal volatility premium or the call skew give a usable edge in Henry Hub volatility? | Selling gas variance loses unconditionally (Sharpe −0.17); an out-of-sample seasonal filter halves the drawdown and a call-skew filter cuts it by four fifths. The Thursday effect has faded from 1.25× to 1.02×. Bloomberg data, 2007–2026. | <img src="projects/03-henry-hub-vol-playbook/outputs/09_skew_filter_cumulative.png" width="220"> |
+| 04 | [Spatial commodity arbitrage](projects/04-spatial-commodity-arbitrage) | When does it pay to ship a cargo of soybeans from one port to another, and how much risk does a futures hedge remove? | Hedging flat price cuts the maximum drawdown from −15.5% to −10.5% and lifts the win rate from 69% to 84% on the same 276 cargoes. Synthetic data. | <img src="projects/04-spatial-commodity-arbitrage/outputs/network_map.png" width="220"> |
+| 05 | [Oil and soybean S&D pipeline](projects/05-oil-soy-sd-pipeline) | How far does an in-house balance differ from the agencies', and what does it imply for price? | In-house 2026/27 US soybean carryout of 207 M bu vs USDA's 314 implies a farm price 0.81 $/bu above the USDA balance. Agency data, October 2026. | <img src="projects/05-oil-soy-sd-pipeline/outputs/charts/soy_waterfall.png" width="220"> |
+| 06 | [Weather, yield and soybean prices](projects/06-agri-weather-yield-alpha) | Can in-season yield forecasts from weather ensembles predict USDA surprises and futures moves, point-in-time? | Weather models cut national yield error to 2.0% by 1 August, ahead of USDA's August report (2.45%); the USDA-surprise sleeve earns a Sharpe of 0.52 against 0.01 for the crop-condition benchmark. Synthetic world. | <img src="projects/06-agri-weather-yield-alpha/outputs/figures/forecast_skill_by_date.png" width="220"> |
 
-## 📁 Repository structure
+Every project README follows the same order: the question, why it matters, the problem, the method, results against a named benchmark, limitations, and the exact commands to reproduce it. Results on synthetic data validate a method, not a live edge; each README says so where it applies.
 
-```
-Commodities/
-├── Commodities-Quant-Research/   # Systematic strategies, factor research, backtests
-├── Fundamentals/                 # Supply & demand balances, sector notes, theory
-├── Market-Data/                  # Ingestion, cleaning and storage of time series
-├── Derivatives-Pricing/          # Futures, options, swaps and structured products
-├── Risk-Management/              # VaR, stress testing, hedging, margining
-├── Macro-and-Cross-Asset/        # Cycle, inflation, USD, rates vs commodities
-├── Physical-and-Logistics/       # Freight, storage, refining, trade flows
-├── Research-Thesis/              # EDHEC thesis: commodity volatility timing
-├── Notebooks/                    # Exploratory analysis and visualisation
-└── Resources/                    # Papers, books, glossary, links
-```
+**Thesis.** The cross-asset study of the volatility risk premium, [*Harvesting the Commodity Volatility Premium: Does Volatility Timing Survive Supply Shocks?*](https://github.com/pyoolo/EDHEC-Financial-Engineering/tree/main/Research-Thesis), lives in the EDHEC repository. Project 03 is its gas-specific companion and shares its contract calendar, roll convention and variance strike through [`commodities_core`](commodities_core).
 
-| Folder | What goes in it | Status |
-|---|---|---|
-| [`Commodities-Quant-Research/`](./Commodities-Quant-Research) | Signals, factor models, backtesting engine, results | ✅ Active |
-| [`Fundamentals/`](./Fundamentals) | Balance sheets per commodity, production costs, sector deep dives. Includes an automated oil and soybean S&D pipeline ([`sd-pipeline/`](./Fundamentals/sd-pipeline/Fundamentals)) | ✅ Active |
-| [`Market-Data/`](./Market-Data) | Download scripts, continuous contract builders, data catalogue | 🔜 |
-| [`Derivatives-Pricing/`](./Derivatives-Pricing) | Black-76, spread options, term-structure models, vol surfaces | 🔜 |
-| [`Risk-Management/`](./Risk-Management) | VaR/ES, scenario analysis, hedge ratios, margin simulation | 🔜 |
-| [`Macro-and-Cross-Asset/`](./Macro-and-Cross-Asset) | Inflation hedging, dollar beta, correlation regimes | 🔜 |
-| [`Physical-and-Logistics/`](./Physical-and-Logistics) | Freight rates, storage economics, chokepoints, trade flows. Includes [`spatial-commodity-arbitrage/`](./Physical-and-Logistics/spatial-commodity-arbitrage) | ✅ Active |
-| [`Research-Thesis/`](./Research-Thesis/commodity-vol-timing) | Code and paper for the EDHEC thesis on volatility timing in commodity futures (October 2026 version; the extended cross-asset version is in [EDHEC-Financial-Engineering](https://github.com/pyoolo/EDHEC-Financial-Engineering/tree/main/Research-Thesis)) | ✅ Active |
-| [`Notebooks/`](./Notebooks) | Jupyter notebooks, charts, quick studies | 🔜 |
-| [`Resources/`](./Resources) | Reading list, glossary, useful links | 🔜 |
+## Data policy
 
----
+- **Raw data is never committed.** `projects/*/data/` is ignored by git except for its `README.md`.
+- **Projects on licensed data** (03: Bloomberg) commit only code and derived results: figures, summary tables and the numbers quoted in the README. They run locally only.
+- **Every project declares its sources** in `data/README.md`: what each source is, its licence, and what of it is in the repository.
+- **Tests never need licensed data**: they run on small synthetic datasets, so CI runs them on every push.
 
-## 🌍 Commodity taxonomy
+## How to run
 
-### ⚡ Energy
-| Commodity | Main benchmarks | Exchange |
-|---|---|---|
-| Crude oil | Brent, WTI, Dubai/Oman, Urals | ICE, NYMEX |
-| Refined products | Gasoil, RBOB, Jet Fuel, HSFO | ICE, NYMEX |
-| Natural gas | Henry Hub (US), TTF (EU), JKM (Asia LNG) | NYMEX, ICE Endex |
-| Power | German Power, PUN, PJM, ERCOT | EEX, GME, ICE |
-| Coal | API2 (ARA), Newcastle | ICE |
-| Carbon | EUA (EU ETS), UKA, CCA | ICE, EEX |
+```bash
+git clone https://github.com/pyoolo/Commodities.git && cd Commodities
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"          # Python 3.10+
 
-### 🥇 Precious metals
-Gold, Silver, Platinum, Palladium — LBMA benchmarks, futures on COMEX and NYMEX.
-**Drivers:** real rates, USD, central bank buying, industrial demand (Ag, Pt, Pd), risk aversion.
-
-### 🔩 Base / industrial metals
-Copper, Aluminium, Zinc, Nickel, Lead, Tin — mostly **LME** (3-month contracts, prompt-date system) plus SHFE and COMEX.
-**Drivers:** Chinese manufacturing cycle, construction, energy transition, exchange inventories.
-
-### 🔋 Battery & critical materials
-Lithium, Cobalt, Rare earths, Uranium, Iron ore. Thinner markets, often priced off assessments (Fastmarkets, Platts) rather than liquid futures.
-
-### 🌾 Grains & oilseeds
-Corn, Wheat (SRW/HRW/Milling), Soybeans + complex (meal, oil), Rice, Rapeseed.
-**Drivers:** weather, planting/harvest cycles, WASDE, export policy, biofuel mandates.
-
-### ☕ Softs
-Coffee (Arabica/Robusta), Cocoa, Sugar (#11 raw / #5 white), Cotton, Orange juice.
-
-### 🐄 Livestock
-Live Cattle, Feeder Cattle, Lean Hogs.
-
----
-
-## 🧠 Core concepts
-
-### Term structure
-
-- **Contango** — deferred futures trade above spot. Typical of well-supplied markets; rolling produces **negative roll yield**.
-- **Backwardation** — deferred futures trade below spot. Signals physical tightness; rolling produces **positive roll yield**.
-
-### Cost of carry
-
-$$F_{t,T} = S_t \cdot e^{(r + u - y)(T-t)}$$
-
-where `r` = risk-free rate, `u` = storage and insurance cost, `y` = **convenience yield** — the implicit benefit of holding the physical commodity.
-
-Convenience yield is what separates commodities from financial assets: **you cannot short the physical indefinitely**, which breaks the arbitrage in one direction only.
-
-### Total return of a futures position
-
-```
-Total Return = Spot Return + Roll Yield + Collateral Return
+make test                        # every test suite, synthetic data only
+make lint                        # ruff
+make reproduce                   # regenerate outputs/ of every project
 ```
 
-Over long horizons roll yield explains most of the gap between commodity index performance and spot prices.
+`make reproduce` skips two projects unless their inputs are available locally: 03 needs the Bloomberg workbook (`export HHVOL_DATA=/path/to/workbook.xlsx`), and 05 needs LibreOffice to recalculate its workbooks. Project 06 takes about 20 minutes the first time.
 
-### Basis and spreads
+## Repository layout
 
-- **Basis** = local cash price − futures price. Captures quality, logistics and timing.
-- **Calendar spread** — long/short different maturities of the same underlying.
-- **Crack spread** — refining margin (e.g. 3-2-1: 3 crude → 2 gasoline + 1 distillate).
-- **Spark spread** — gas-fired power margin (power − gas × heat rate). Add carbon and it becomes the **clean spark spread**.
-- **Dark spread** — the coal equivalent.
-- **Crush spread** — soybeans → meal + oil.
-- **Location spread** — same commodity, different hubs (WTI vs Brent, TTF vs Henry Hub).
-
-### Market-specific behaviour
-
-- Structural **seasonality** (heating demand, harvests, driving season).
-- **Physical delivery**: watch first notice date and last trading date.
-- **Limit up / limit down** on agricultural contracts.
-- **Non-Gaussian volatility**: fat tails, jumps, mean reversion toward marginal cost of production.
-- **Storage constraints**: when storage saturates, prices can go negative (WTI, April 2020).
-
----
-
-## 🏛️ Key exchanges
-
-| Exchange | Focus |
-|---|---|
-| **CME Group** (NYMEX, COMEX, CBOT) | US energy, precious metals, grains |
-| **ICE** | Brent, gasoil, softs, TTF, EUA |
-| **LME** | Base metals, physical delivery, warrants |
-| **SHFE / INE / DCE / ZCE** | Chinese markets, increasingly price-setting |
-| **Euronext / MATIF** | Milling wheat, rapeseed |
-| **EEX / GME** | European power and gas |
-| **MCX** | India |
-
----
-
-## 📊 Data sources
-
-**Official and free**
-- **EIA** — US inventories and production (Weekly Petroleum Status Report)
-- **IEA** — Oil Market Report, World Energy Outlook
-- **OPEC** — Monthly Oil Market Report
-- **USDA** — WASDE, Crop Progress, Export Sales
-- **CFTC** — Commitments of Traders (speculative positioning)
-- **GIE AGSI+ / ALSI** — European gas and LNG storage
-- **Baker Hughes** — rig count
-- **LME / CME / ICE** — warehouse stocks, open interest, settlements
-
-**Commercial**
-LSEG (Refinitiv), Bloomberg, Platts, Argus, Fastmarkets, Kpler, Vortexa, Wood Mackenzie.
-
-**Retail / prototyping**
-Nasdaq Data Link, Yahoo Finance, Barchart, Investing.com, `yfinance`, `pandas-datareader`.
-
----
-
-## 🛠️ Toolkit
-
-```python
-# Core
-pandas, numpy, scipy, statsmodels, polars
-
-# Quant / backtesting
-scikit-learn, vectorbt, backtrader, zipline-reloaded, quantstats
-
-# Pricing and stochastic modelling
-QuantLib-Python, arch, pymc
-
-# Data & viz
-yfinance, requests, plotly, matplotlib, seaborn
+```
+commodities_core/    shared code with tests: delivery periods, contract calendars,
+                     roll-adjusted returns, model-free variance strike
+projects/NN-name/    README.md, <package>/, tests/, data/README.md, outputs/, run_analysis.py
+docs/
+  CONTRIBUTING.md    conventions every project follows
+  primer.md          commodity markets primer: taxonomy, term structure, spreads, exchanges, data
+  ROADMAP.md         planned projects, areas not yet covered, reading list
 ```
 
----
+## Disclaimer
 
-## 🔬 Research themes
+For research and educational purposes only. Nothing here is investment advice or a recommendation to trade. Trading commodity derivatives carries a high risk of loss.
 
-Covered (or to be covered) in `Commodities-Quant-Research/` and `Research-Thesis/`:
+## Licence
 
-- **Commodity factors**: momentum, carry (basis), value, hedging pressure, inventory, seasonality
-- **Continuous series construction**: roll methodologies (calendar, open interest, volume) and adjustment (panama, ratio, none) — a choice that materially changes backtest results
-- **Term-structure models**: Schwartz-Smith two-factor, stochastic convenience yield
-- **Storage models** and the theory of storage
-- **Volatility**: implied surfaces, GARCH family, seasonal vol
-- **Spread trading** and cointegration across related commodities
-- **Weather and fundamentals** as predictive features
-- **Commodities and inflation**: hedging properties, conditional correlation with traditional assets
-
-### ⚠️ Common backtest pitfalls
-
-1. Using front-month prices without modelling the roll → wildly unrealistic performance.
-2. Ignoring transaction costs and slippage on illiquid contracts.
-3. Survivorship bias from delisted contracts.
-4. Look-ahead bias on fundamental data (WASDE and EIA are released with a lag and **get revised**).
-5. Underestimating margin requirements and margin-call risk on futures.
-
----
-
-## 📚 Reading list
-
-**Books**
-- *Commodity Option Pricing* — Iain Clark
-- *Energy and Power Risk Management* — Eydeland & Wolyniec
-- *The Economics of Commodity Markets* — Chevallier & Ielpo
-- *Trading and Investing in Commodity Markets* — Radoslav Radev
-- *Expected Returns* — Antti Ilmanen (commodities chapter)
-
-**Foundational papers**
-- Keynes (1930) — *Theory of Normal Backwardation*
-- Working (1949) — *Theory of the Inverse Carrying Charge*
-- Gorton & Rouwenhorst (2006) — *Facts and Fantasies about Commodity Futures*
-- Erb & Harvey (2006) — *The Strategic and Tactical Value of Commodity Futures*
-- Schwartz (1997) — *The Stochastic Behavior of Commodity Prices*
-
----
-
-## 🤝 Contributing
-
-Personal repository, but suggestions, issues and pull requests are welcome.
-
-## ⚖️ Disclaimer
-
-Everything here is for **educational and research purposes only**. Nothing in this repository constitutes financial advice, an investment recommendation, or a solicitation to buy or sell any financial instrument. Trading commodity derivatives carries a high risk of capital loss.
-
-## 📄 License
-
-There is no repository-wide licence yet. Projects that ship a `LICENSE` file ([`Commodities-Quant-Research/`](./Commodities-Quant-Research/LICENSE), [`spatial-commodity-arbitrage/`](./Physical-and-Logistics/spatial-commodity-arbitrage/LICENSE)) are released under MIT.
+MIT — see [LICENSE](LICENSE).

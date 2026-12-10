@@ -9,17 +9,17 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]          # .../Fundamentals
+ROOT = Path(__file__).resolve().parents[1]          # project folder
 log = logging.getLogger("sd")
 
 
 def load_config() -> dict:
-    with open(ROOT / "pipeline" / "config.yaml", encoding="utf-8") as f:
+    with open(ROOT / "sdpipeline" / "config.yaml", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
 def out_dir(cfg: dict) -> Path:
-    p = ROOT / cfg.get("output_dir", "output")
+    p = ROOT / cfg.get("output_dir", "outputs")
     (p / "data").mkdir(parents=True, exist_ok=True)
     (p / "charts").mkdir(parents=True, exist_ok=True)
     return p

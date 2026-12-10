@@ -24,8 +24,14 @@ _PROFILE_XCU = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
+_MACOS_SOFFICE = Path("/Applications/LibreOffice.app/Contents/MacOS/soffice")
+
+
 def soffice_bin() -> str | None:
-    return shutil.which("soffice") or shutil.which("libreoffice")
+    found = shutil.which("soffice") or shutil.which("libreoffice")
+    if found is None and _MACOS_SOFFICE.exists():  # Homebrew cask does not add it to PATH
+        found = str(_MACOS_SOFFICE)
+    return found
 
 
 def recalc(workbook: Path, build_dir: Path) -> Path:
