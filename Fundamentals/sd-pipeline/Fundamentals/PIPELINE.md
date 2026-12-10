@@ -1,6 +1,8 @@
 # S&D pipeline: workbooks → analysis → charts → report
 
-Every weekday morning (and whenever a workbook is pushed) GitHub Actions:
+> **Status:** the GitHub Actions workflow described below is not yet in this repository (it must be added at the repository root, in `.github/workflows/`, with `working-directory: Fundamentals/sd-pipeline/Fundamentals`). Until then, run the pipeline locally as shown in *Run it on your laptop*.
+
+Once the workflow is in place, every weekday morning (and whenever a workbook is pushed) GitHub Actions:
 
 1. **updates** the input cells of the workbooks from public sources (optional)
 2. **recalculates** every formula with LibreOffice (headless): Python alone only sees the values Excel cached at the last save
@@ -29,7 +31,7 @@ Fundamentals/
 ## Run it on your laptop
 
 ```bash
-cd Fundamentals
+cd Fundamentals/sd-pipeline/Fundamentals
 pip install -r requirements.txt
 python -m pipeline.run              # report from the workbooks as they are
 python -m pipeline.run --update     # pull fresh data first (needs EIA_API_KEY for the EIA part)

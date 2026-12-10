@@ -1,6 +1,6 @@
 # Commodities-Quant-Research
 
-A portfolio of quantitative research projects in energy commodities — natural gas, power and LNG. Each project is self-contained, with its own code, tests and write-up.
+A portfolio of quantitative research projects in commodities — mainly energy (natural gas, power, LNG), plus agriculture. Each project is self-contained, with its own code, tests and write-up.
 
 The emphasis is on the problems that are specific to *delivered* commodities and have no equity or credit analogue: prices attach to a delivery window rather than a point in time, storage and flexibility create physical optionality, and weather is the dominant short-term driver. Models that ignore this — a GBM on a gas price, a VaR that assumes normality — fail in characteristic and expensive ways.
 
@@ -13,16 +13,18 @@ The emphasis is on the problems that are specific to *delivered* commodities and
 | # | Project | Question | Status |
 |---|---------|----------|--------|
 | 01 | [Gas forward curve construction](projects/01-gas-forward-curve-construction) | How do you turn monthly, quarterly and Cal quotes into a daily curve that reprices every one of them exactly? | ✅ Complete |
+| 02 | [Clean spark spread trading](projects/02-clean-spark-spread-trading/02-clean-spark-spread-trading) | Can power, gas and carbon prices be turned into a clean-spark-spread signal that survives realistic trading costs? | ✅ Complete |
+| — | [Weather → yield → price](projects/agri-weather-yield-alpha) | Can in-season soybean yield forecasts from weather ensembles predict USDA surprises and futures moves, point-in-time? | ✅ Complete |
 
 Planned, in rough dependency order:
 
-| # | Project | Question |
-|---|---------|----------|
-| 02 | Storage valuation | What is a gas storage asset worth — rolling intrinsic vs full extrinsic value via Least-Squares Monte Carlo? |
-| 03 | Spread option pricing | How far apart are Kirk, Margrabe and Monte Carlo on a spark spread, and where does each break down? |
-| 04 | Weather-driven demand | How much of day-ahead gas demand is explained by HDD, and what does an ensemble forecast imply for the price distribution? |
-| 05 | Swing contract valuation | What is the optionality in a take-or-pay contract worth under volume constraints? |
-| 06 | LNG netback arbitrage | When does a US cargo go to Europe rather than Asia, and what is the diversion option worth? |
+| Project | Question |
+|---------|----------|
+| Storage valuation | What is a gas storage asset worth — rolling intrinsic vs full extrinsic value via Least-Squares Monte Carlo? |
+| Spread option pricing | How far apart are Kirk, Margrabe and Monte Carlo on a spark spread, and where does each break down? |
+| Weather-driven demand | How much of day-ahead gas demand is explained by HDD, and what does an ensemble forecast imply for the price distribution? |
+| Swing contract valuation | What is the optionality in a take-or-pay contract worth under volume constraints? |
+| LNG netback arbitrage | When does a US cargo go to Europe rather than Asia, and what is the diversion option worth? |
 
 ---
 
@@ -45,6 +47,8 @@ Commodities-Quant-Research/
     └── _project_template/
 ```
 
+Projects 02 and `agri-weather-yield-alpha` were built before this layout and keep their own `src/`-based structure; see their READMEs for how to run them.
+
 Two rules keep the container from degenerating into a folder of scripts:
 
 1. **A project earns its place by answering a question**, stated in its README as a question. Code that does not serve a stated question belongs in `cqr_core` or nowhere.
@@ -55,8 +59,8 @@ Two rules keep the container from degenerating into a folder of scripts:
 ## Getting started
 
 ```bash
-git clone https://github.com/<you>/Commodities-Quant-Research.git
-cd Commodities-Quant-Research
+git clone https://github.com/pyoolo/Commodities.git
+cd Commodities/Commodities-Quant-Research
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 

@@ -9,14 +9,12 @@ Supply and demand analysis, cost curves and sector notes — the "why" behind th
 - **Policy**: OPEC+ quotas, export bans, biofuel mandates, tariffs, strategic reserves
 - **Structural themes**: energy transition, electrification, critical minerals, food security
 
-## Suggested layout
-```
-Fundamentals/
-├── energy/
-├── metals/
-├── agriculture/
-└── policy/
-```
+## Contents
+| Folder | What it is |
+|---|---|
+| [`sd-pipeline/`](sd-pipeline/Fundamentals) | Oil and soybean S&D workbooks plus a Python pipeline that recalculates them, extracts tidy balances, draws charts and writes a report ([`REPORT.md`](sd-pipeline/Fundamentals/output/REPORT.md)). See [`PIPELINE.md`](sd-pipeline/Fundamentals/PIPELINE.md). |
+
+Planned: metals balances, cost curves and policy notes, following the layout `energy/`, `metals/`, `agriculture/`, `policy/`.
 
 ## Key reports to track
 EIA STEO & Weekly Petroleum Status Report · IEA OMR · OPEC MOMR · USDA WASDE ·

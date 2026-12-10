@@ -17,6 +17,7 @@ Commodities/
 ├── Risk-Management/              # VaR, stress testing, hedging, margining
 ├── Macro-and-Cross-Asset/        # Cycle, inflation, USD, rates vs commodities
 ├── Physical-and-Logistics/       # Freight, storage, refining, trade flows
+├── Research-Thesis/              # EDHEC thesis: commodity volatility timing
 ├── Notebooks/                    # Exploratory analysis and visualisation
 └── Resources/                    # Papers, books, glossary, links
 ```
@@ -24,12 +25,13 @@ Commodities/
 | Folder | What goes in it | Status |
 |---|---|---|
 | [`Commodities-Quant-Research/`](./Commodities-Quant-Research) | Signals, factor models, backtesting engine, results | ✅ Active |
-| [`Fundamentals/`](./Fundamentals) | Balance sheets per commodity, production costs, sector deep dives | 🔜 |
+| [`Fundamentals/`](./Fundamentals) | Balance sheets per commodity, production costs, sector deep dives. Includes an automated oil and soybean S&D pipeline ([`sd-pipeline/`](./Fundamentals/sd-pipeline/Fundamentals)) | ✅ Active |
 | [`Market-Data/`](./Market-Data) | Download scripts, continuous contract builders, data catalogue | 🔜 |
 | [`Derivatives-Pricing/`](./Derivatives-Pricing) | Black-76, spread options, term-structure models, vol surfaces | 🔜 |
 | [`Risk-Management/`](./Risk-Management) | VaR/ES, scenario analysis, hedge ratios, margin simulation | 🔜 |
 | [`Macro-and-Cross-Asset/`](./Macro-and-Cross-Asset) | Inflation hedging, dollar beta, correlation regimes | 🔜 |
-| [`Physical-and-Logistics/`](./Physical-and-Logistics) | Freight rates, storage economics, chokepoints, trade flows | 🔜 |
+| [`Physical-and-Logistics/`](./Physical-and-Logistics) | Freight rates, storage economics, chokepoints, trade flows. Includes [`spatial-commodity-arbitrage/`](./Physical-and-Logistics/spatial-commodity-arbitrage) | ✅ Active |
+| [`Research-Thesis/`](./Research-Thesis/commodity-vol-timing) | Code and paper for the EDHEC thesis on volatility timing in commodity futures (October 2026 version; the extended cross-asset version is in [EDHEC-Financial-Engineering](https://github.com/pyoolo/EDHEC-Financial-Engineering/tree/main/Research-Thesis)) | ✅ Active |
 | [`Notebooks/`](./Notebooks) | Jupyter notebooks, charts, quick studies | 🔜 |
 | [`Resources/`](./Resources) | Reading list, glossary, useful links | 🔜 |
 
@@ -167,7 +169,7 @@ yfinance, requests, plotly, matplotlib, seaborn
 
 ## 🔬 Research themes
 
-Covered (or to be covered) in `Commodities-Quant-Research/`:
+Covered (or to be covered) in `Commodities-Quant-Research/` and `Research-Thesis/`:
 
 - **Commodity factors**: momentum, carry (basis), value, hedging pressure, inventory, seasonality
 - **Continuous series construction**: roll methodologies (calendar, open interest, volume) and adjustment (panama, ratio, none) — a choice that materially changes backtest results
@@ -216,4 +218,4 @@ Everything here is for **educational and research purposes only**. Nothing in th
 
 ## 📄 License
 
-[MIT](LICENSE) *(to be added)*
+There is no repository-wide licence yet. Projects that ship a `LICENSE` file ([`Commodities-Quant-Research/`](./Commodities-Quant-Research/LICENSE), [`spatial-commodity-arbitrage/`](./Physical-and-Logistics/spatial-commodity-arbitrage/LICENSE)) are released under MIT.
